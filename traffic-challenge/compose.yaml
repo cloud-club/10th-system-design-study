@@ -1,0 +1,50 @@
+name: traffic-challenge
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: traffic
+      MYSQL_USER: traffic
+      MYSQL_PASSWORD: traffic
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - store:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysql", "-utraffic", "-ptraffic", "-e", "SELECT 1", "traffic"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+  payment:
+    build: ./traffic-challenge-payment
+    volumes:
+      - ledger:/data
+    ports:
+      - "127.0.0.1:18802:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  be:
+    build: ./traffic-challenge-be
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/traffic?allowPublicKeyRetrieval=true&sslMode=DISABLED
+      SPRING_DATASOURCE_USERNAME: traffic
+      SPRING_DATASOURCE_PASSWORD: traffic
+      PAYMENT_BASE_URL: http://payment:8000
+    ports:
+      - "127.0.0.1:18801:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      payment:
+        condition: service_healthy
+  fe:
+    build: ./traffic-challenge-fe
+    ports:
+      - "127.0.0.1:18800:80"
+    depends_on:
+      - be
+volumes:
+  store:
+  ledger:
