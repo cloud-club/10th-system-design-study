@@ -1,0 +1,1568 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron" version="28.2.5" type="device" compressed="false">
+  <diagram id="aws-agent-1" name="01 전체 사용자 흐름">
+    <mxGraphModel dx="1500" dy="1000" grid="0" gridSize="16" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2260" pageHeight="1050" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=25;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="B2B AI Agent 구독 플랫폼">
+          <mxGeometry as="geometry" x="26" y="14" width="1498" height="42" />
+        </mxCell>
+        <mxCell id="c2" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#263442;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="145" y="65" width="1155" height="946" />
+        </mxCell>
+        <mxCell id="c3" parent="1" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.group_aws_cloud;aspect=fixed;fillColor=#263442;strokeColor=#FFFFFF;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="145" y="65" width="24" height="24" />
+        </mxCell>
+        <mxCell id="c4" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="AWS Cloud  ·  단일 리전 / 3 AZ">
+          <mxGeometry as="geometry" x="177" y="69" width="1115" height="24" />
+        </mxCell>
+        <mxCell id="c5" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#9862E3;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="380" y="176" width="889" height="696" />
+        </mxCell>
+        <mxCell id="c6" parent="1" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.vpc;aspect=fixed;fillColor=#9862E3;strokeColor=#FFFFFF;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="380" y="176" width="24" height="24" />
+        </mxCell>
+        <mxCell id="c7" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="VPC">
+          <mxGeometry as="geometry" x="412" y="180" width="849" height="24" />
+        </mxCell>
+        <mxCell id="c8" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#9AB451;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="400" y="214" width="849" height="121" />
+        </mxCell>
+        <mxCell id="c9" parent="1" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjOUFCNDUxIiBzdHJva2U9IiM5QUI0NTEiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iMTUiIHk9IjI0IiB3aWR0aD0iMjYiIGhlaWdodD0iMTkiIHJ4PSIzIi8+PHBhdGggZD0iTTIxIDI0di02YTcgNyAwIDAgMSAxNCAwdjZtLTcgN3Y1Ii8+PC9nPjwvc3ZnPg==;aspect=fixed;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="400" y="214" width="24" height="24" />
+        </mxCell>
+        <mxCell id="c10" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="퍼블릭 서브넷">
+          <mxGeometry as="geometry" x="432" y="218" width="809" height="24" />
+        </mxCell>
+        <mxCell id="c11" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#58B5C6;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="400" y="356" width="849" height="351" />
+        </mxCell>
+        <mxCell id="c12" parent="1" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.fargate;aspect=fixed;fillColor=#58B5C6;strokeColor=#FFFFFF;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="400" y="356" width="24" height="24" />
+        </mxCell>
+        <mxCell id="c13" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="프라이빗 앱 서브넷 · ECS">
+          <mxGeometry as="geometry" x="432" y="360" width="809" height="24" />
+        </mxCell>
+        <mxCell id="c14" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#58B5C6;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="400" y="731" width="849" height="120" />
+        </mxCell>
+        <mxCell id="c15" parent="1" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjNThCNUM2IiBzdHJva2U9IiM1OEI1QzYiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iMTUiIHk9IjI0IiB3aWR0aD0iMjYiIGhlaWdodD0iMTkiIHJ4PSIzIi8+PHBhdGggZD0iTTIxIDI0di02YTcgNyAwIDAgMSAxNCAwdjZtLTcgN3Y1Ii8+PC9nPjwvc3ZnPg==;aspect=fixed;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="400" y="731" width="24" height="24" />
+        </mxCell>
+        <mxCell id="c16" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="프라이빗 데이터 서브넷">
+          <mxGeometry as="geometry" x="608.0" y="735" width="633.0" height="24" />
+        </mxCell>
+        <mxCell id="client" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="9.0" y="237" width="142" height="87" />
+        </mxCell>
+        <mxCell id="c18" parent="client" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU5Njk4MCIgc3Ryb2tlLXdpZHRoPSIyLjY1IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjIiIHI9IjUuNyIvPjxwYXRoIGQ9Ik0xNyA0MWExMSAxMCAwIDAgMSAyMiAwIi8+PC9nPjwvc3ZnPg==;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="44.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c19" parent="client" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="고객 웹 앱">
+          <mxGeometry as="geometry" x="0" y="60" width="142" height="32" />
+        </mxCell>
+        <mxCell id="cognito" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="178.0" y="100" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c21" parent="cognito" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cognito;aspect=fixed;fillColor=#DE344C;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c22" parent="cognito" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Amazon Cognito">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="waf" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="512.0" y="78" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c24" parent="waf" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.waf;aspect=fixed;fillColor=#DE344C;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c25" parent="waf" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="AWS WAF">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="kms" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="922.0" y="78" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c27" parent="kms" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.key_management_service;aspect=fixed;fillColor=#DE344C;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c28" parent="kms" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="AWS KMS">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="alb" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="495.0" y="237" width="210" height="87" />
+        </mxCell>
+        <mxCell id="c30" parent="alb" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.application_load_balancer;aspect=fixed;fillColor=#824CF4;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="78.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c31" parent="alb" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Application Load Balancer">
+          <mxGeometry as="geometry" x="0" y="60" width="210" height="32" />
+        </mxCell>
+        <mxCell id="agent" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="512.0" y="407" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c33" parent="agent" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjE4IiBmaWxsPSIjMDA5Njg4Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTMwIDEyIDE5IDMwaDhsLTIgMTQgMTItMTloLTh6Ii8+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c34" parent="agent" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="FastAPI Agent API">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="policy" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="746.0" y="407" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c36" parent="policy" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjE4IiBmaWxsPSIjMDA5Njg4Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTMwIDEyIDE5IDMwaDhsLTIgMTQgMTItMTloLTh6Ii8+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c37" parent="policy" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="FastAPI 정책 API">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="proxy" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1012.0" y="407" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c39" parent="proxy" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxwYXRoIGZpbGw9IiMyOTVFRTMiIGQ9Ik0xNSAxNWg4djIyaDEzdjhIMTV6Ii8+PGNpcmNsZSBjeD0iMzkiIGN5PSIxOSIgcj0iMTAiIGZpbGw9IiMyMkI0ODIiLz48cGF0aCBkPSJNMzUgMTloOG0tNC00djgiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c40" parent="proxy" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="LiteLLM Proxy">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="provider" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1332.0" y="407" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c42" parent="provider" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU3NjQ3QiIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iMTUiIHk9IjE1IiB3aWR0aD0iMjYiIGhlaWdodD0iMjYiIHJ4PSI2Ii8+PHJlY3QgeD0iMjMiIHk9IjIzIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyIi8+PHBhdGggZD0iTTIyIDEwdjVtMTItNXY1bS0xMiAyNnY1bTEyLTV2NW0xMi0yNGgtNW01IDEyaC01bS0yNi0xMmgtNW01IDEyaC01Ii8+PC9nPjwvc3ZnPg==;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c43" parent="provider" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="LLM 공급자">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="ddb" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="178.0" y="407" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c45" parent="ddb" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c46" parent="ddb" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Amazon DynamoDB">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="stream" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="164.0" y="556" width="204" height="87" />
+        </mxCell>
+        <mxCell id="c48" parent="stream" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;aspect=fixed;fillColor=#EB7809;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="75.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c49" parent="stream" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="DynamoDB Streams · Lambda">
+          <mxGeometry as="geometry" x="0" y="60" width="204" height="32" />
+        </mxCell>
+        <mxCell id="jobs" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="178.0" y="759" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c51" parent="jobs" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;aspect=fixed;fillColor=#E71978;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c52" parent="jobs" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Amazon SQS (작업)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="worker" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="512.0" y="563" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c54" parent="worker" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFGN0U3OSIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE4IDE4aDE3bS05IDB2MTVoMTFtLTE5LTEzdjE1aDgiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE4IiByPSI0LjUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjE4IiByPSI0LjUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjM1IiByPSI0LjUiIGZpbGw9IiNFMUY2RjMiLz48Y2lyY2xlIGN4PSIxOCIgY3k9IjM4IiByPSI0LjUiIGZpbGw9IiNFMUY2RjMiLz48L2c+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c55" parent="worker" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="LangGraph Worker">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="broker" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1012.0" y="563" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c57" parent="broker" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjE4IiBmaWxsPSIjMDA5Njg4Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTMwIDEyIDE5IDMwaDhsLTIgMTQgMTItMTloLTh6Ii8+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c58" parent="broker" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="FastAPI Tool Broker">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="tool" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1332.0" y="563" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c60" parent="tool" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU5Njk4MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iMTEiIHk9IjE0IiB3aWR0aD0iMzQiIGhlaWdodD0iMjgiIHJ4PSI1Ii8+PHBhdGggZD0iTTEyIDIyaDMybS0yMCA2LTUgNCA1IDRtOC04IDUgNC01IDQiLz48L2c+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c61" parent="tool" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Slack · Jira · 사내 API">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="relay" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="868.0" y="615" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c63" parent="relay" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Q3NzcwRiIgc3Ryb2tlLXdpZHRoPSIyLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0ibTIwIDIwLTggOCA4IDhtMTYtMTYgOCA4LTggOG0tNC0yMS04IDI2Ii8+PHJlY3QgeD0iOSIgeT0iMTAiIHdpZHRoPSIzOCIgaGVpZ2h0PSIzNiIgcng9IjciIG9wYWNpdHk9Ii4yOCIvPjwvZz48L3N2Zz4=;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c64" parent="relay" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Python Outbox Relay">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="valkey" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="512.0" y="759" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c66" parent="valkey" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elasticache_for_valkey;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c67" parent="valkey" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="ElastiCache (Valkey)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="aurora" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="746.0" y="759" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c69" parent="aurora" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.aurora;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c70" parent="aurora" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Aurora PostgreSQL">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="usage" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="998.0" y="909" width="204" height="87" />
+        </mxCell>
+        <mxCell id="c72" parent="usage" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;aspect=fixed;fillColor=#E71978;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="75.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c73" parent="usage" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Amazon SQS (과금·감사)">
+          <mxGeometry as="geometry" x="0" y="60" width="204" height="32" />
+        </mxCell>
+        <mxCell id="e74" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#167ACC;fontSize=12;fontFamily=Arial;fontColor=#167ACC;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=0;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="① 로그인" source="client" target="cognito">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="80" y="127" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e75" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#167ACC;fontSize=12;fontFamily=Arial;fontColor=#167ACC;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6901408450704225;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.37142857142857144;entryY=0.3103448275862069;entryPerimeter=0;" value="② 질문 / SSE" source="client" target="alb">
+          <mxGeometry relative="1" as="geometry" x="-0.025751072961373356" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e76" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="Web ACL 연결" source="waf" target="alb">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="48.57" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e77" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="턴" source="alb" target="agent">
+          <mxGeometry relative="1" as="geometry" x="0.0843373493975903" y="0">
+            <mxPoint x="17.3" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e78" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="③ 가상 키" source="agent" target="policy">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e79" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="승인된 호출" source="policy" target="proxy">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e80" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#167ACC;fontSize=12;fontFamily=Arial;fontColor=#167ACC;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="추론 / 스트림" source="proxy" target="provider">
+          <mxGeometry relative="1" as="geometry" x="-0.3984962406015038" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e81" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=0;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;" value="키 복호화" source="policy" target="kms">
+          <mxGeometry relative="1" as="geometry" x="0.4900000000000002" y="0">
+            <mxPoint x="34.790000000000006" y="0" as="offset" />
+            <Array as="points">
+              <mxPoint x="834" y="328" />
+              <mxPoint x="1010" y="328" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e82" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="예산 예약 · 확정" source="policy" target="aurora">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="-50.690000000000005" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e83" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.3465909090909091;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.6534090909090909;entryY=0.3103448275862069;entryPerimeter=0;" value="상태 · 이벤트" source="agent" target="ddb">
+          <mxGeometry relative="1" as="geometry" x="-0.07857142857142863" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e84" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="승인 / 이관" source="ddb" target="stream">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="38.5" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e85" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="작업 발행" source="stream" target="jobs">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="34.790000000000006" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e86" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="재개" source="jobs" target="worker">
+          <mxGeometry relative="1" as="geometry" x="0.3613445378151261" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="390" y="786" />
+              <mxPoint x="390" y="590" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e87" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6;exitY=1;exitPerimeter=0;entryX=0.6;entryY=0;entryPerimeter=0;" value="짧은 읽기" source="agent" target="broker">
+          <mxGeometry relative="1" as="geometry" x="0.54" y="0">
+            <mxPoint x="0" y="15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="617.6" y="501" />
+              <mxPoint x="1117.6" y="501" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e88" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6;exitY=0;exitPerimeter=0;entryX=0.4;entryY=1;entryPerimeter=0;" value="다음 추론" source="worker" target="policy">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="617.6" y="523" />
+              <mxPoint x="816.4" y="523" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e89" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="④ 도구 실행" source="worker" target="broker">
+          <mxGeometry relative="1" as="geometry" x="0.30000000000000004" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e90" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#167ACC;fontSize=12;fontFamily=Arial;fontColor=#167ACC;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="호출자 OAuth" source="broker" target="tool">
+          <mxGeometry relative="1" as="geometry" x="-0.3984962406015038" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e91" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="새 이벤트 알림" source="worker" target="valkey">
+          <mxGeometry relative="1" as="geometry" x="-0.17431192660550454" y="0">
+            <mxPoint x="46.980000000000004" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e92" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.3465909090909091;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.4;entryY=1;entryPerimeter=0;" value="SSE 깨우기" source="valkey" target="agent">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="-39.56" y="0" as="offset" />
+            <Array as="points">
+              <mxPoint x="572" y="786" />
+              <mxPoint x="572" y="715" />
+              <mxPoint x="529" y="715" />
+              <mxPoint x="529" y="514" />
+              <mxPoint x="582.4" y="514" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e93" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;" value="사용량 Outbox" source="aurora" target="relay">
+          <mxGeometry relative="1" as="geometry" x="-0.05027932960893855" y="0">
+            <mxPoint x="0" y="15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="956" y="786" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e94" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="⑤ 정산 · 감사" source="relay" target="usage">
+          <mxGeometry relative="1" as="geometry" x="0.5" y="0">
+            <mxPoint x="45.39" y="0" as="offset" />
+            <Array as="points">
+              <mxPoint x="973.6" y="718" />
+              <mxPoint x="1100" y="718" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="obs-frame" value="" parent="1" vertex="1" style="rounded=0;html=0;fillColor=#FAF8FD;strokeColor=#8B6EAA;strokeWidth=1.5;connectable=0;">
+          <mxGeometry x="1560" y="65" width="660" height="946" as="geometry" />
+        </mxCell>
+        <mxCell id="obs-frame-title" value="관측 구성 · 동일 AWS 리전" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#172435;connectable=0;">
+          <mxGeometry x="1580" y="79" width="620" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="obs-caption" value="논리 구성도 · 실제 배치는 05 관측성 탭 참고" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#526579;connectable=0;">
+          <mxGeometry x="1580" y="111" width="620" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="obs-langfuse" value="Langfuse · Self-hosted&#10;&#10;Agent / LLM / 도구 실행 추적&#10;세션 · 사용자 · 토큰 · 비용 · 지연&#10;&#10;Web + Worker (ECS)&#10;전용 PostgreSQL · Valkey · ClickHouse · S3" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#6F42A8;strokeWidth=1.5;fontColor=#172435;fontSize=17;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="1585" y="157" width="610" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="obs-collector" value="ADOT Collector&#10;태스크별 사이드카&#10;비동기 배치 · 마스킹" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFF7ED;strokeColor=#C76A12;strokeWidth=1.5;fontColor=#172435;fontSize=17;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="1585" y="675" width="260" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="obs-xray" value="AWS X-Ray&#10;서비스 · DB · 외부 호출 지연" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#C76A12;strokeWidth=1.5;fontColor=#172435;fontSize=17;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="1885" y="420" width="310" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="obs-cw" value="Amazon CloudWatch&#10;Logs · Metrics · Container Insights&#10;앱 JSON 로그는 awslogs로 전송" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#C76A12;strokeWidth=1.5;fontColor=#172435;fontSize=16;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="1885" y="585" width="310" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="obs-alert" value="CloudWatch Alarms → SNS&#10;오류 · 지연 · 큐 적체 · 수집 실패" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#C76A12;strokeWidth=1.5;fontColor=#172435;fontSize=16;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="1885" y="765" width="310" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="obs-trail" value="AWS CloudTrail&#10;KMS · IAM 관리 이벤트" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#587B2B;strokeWidth=1.5;fontColor=#172435;fontSize=16;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="1585" y="872" width="260" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="obs-s3" value="Amazon S3 · 감사 보관&#10;KMS 암호화 · 보존 정책" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#587B2B;strokeWidth=1.5;fontColor=#172435;fontSize=16;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="1885" y="872" width="310" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="obs-e1" value="OTel Trace · Metric" parent="1" edge="1" source="c11" target="obs-collector" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#C76A12;fontColor=#C76A12;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.9230769230769231;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="-0.4" y="0">
+            <mxPoint as="offset" x="-65" y="-17" />
+            <Array as="points">
+              <mxPoint x="1515" y="680" />
+              <mxPoint x="1515" y="722.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="obs-e2" value="OTLP/HTTP&#10;실행 추적" parent="1" edge="1" source="obs-collector" target="obs-langfuse" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#C76A12;fontColor=#C76A12;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=0.5;exitY=0;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="-65" y="0" />
+            <Array as="points">
+              <mxPoint x="1715" y="397" />
+              <mxPoint x="1890" y="397" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="obs-e3" value="트레이스" parent="1" edge="1" source="obs-collector" target="obs-xray" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#C76A12;fontColor=#C76A12;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.25;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0.3" y="0">
+            <mxPoint as="offset" x="42" y="0" />
+            <Array as="points">
+              <mxPoint x="1865" y="699" />
+              <mxPoint x="1865" y="465" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="obs-e4" value="지표" parent="1" edge="1" source="obs-collector" target="obs-cw" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#C76A12;fontColor=#C76A12;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.75;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="-0.5" y="0">
+            <mxPoint as="offset" x="0" y="17" />
+            <Array as="points">
+              <mxPoint x="1874" y="746" />
+              <mxPoint x="1874" y="645" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="obs-e5" value="" parent="1" edge="1" source="obs-cw" target="obs-alert" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#C76A12;fontColor=#C76A12;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="0" y="-16" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="obs-e6" value="관리 감사" parent="1" edge="1" source="obs-trail" target="obs-s3" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#587B2B;fontColor=#587B2B;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="0" y="-14" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="obs-e7" value="감사 Worker 경유" parent="1" edge="1" source="usage" target="obs-s3" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#7251A5;fontColor=#7251A5;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="-0.65" y="0">
+            <mxPoint as="offset" x="0" y="-16" />
+            <Array as="points">
+              <mxPoint x="1460" y="952.5" />
+              <mxPoint x="1460" y="987" />
+              <mxPoint x="2040" y="987" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="obs-legend" value="주황 점선: 운영 관측  /  보라 점선: 전건 과금·감사&#10;관측 장애가 모델 호출·과금 처리를 막지 않도록 분리" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=13;fontStyle=0;fontColor=#526579;connectable=0;">
+          <mxGeometry x="1585" y="950" width="610" height="52" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="aws-agent-2" name="02 추론·키 관리">
+    <mxGraphModel dx="1450" dy="880" grid="0" gridSize="16" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="930" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=25;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="추론 · BYOK 및 공용 키">
+          <mxGeometry as="geometry" x="26" y="14" width="1448" height="42" />
+        </mxCell>
+        <mxCell id="c2" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#9862E3;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="43" y="75" width="1414" height="274" />
+        </mxCell>
+        <mxCell id="c3" parent="1" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.key_management_service;aspect=fixed;fillColor=#9862E3;strokeColor=#FFFFFF;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="43" y="75" width="24" height="24" />
+        </mxCell>
+        <mxCell id="c4" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="키 관리">
+          <mxGeometry as="geometry" x="75" y="79" width="1374" height="24" />
+        </mxCell>
+        <mxCell id="c5" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#58B5C6;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="43" y="391" width="1196" height="274" />
+        </mxCell>
+        <mxCell id="c6" parent="1" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.fargate;aspect=fixed;fillColor=#58B5C6;strokeColor=#FFFFFF;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="43" y="391" width="24" height="24" />
+        </mxCell>
+        <mxCell id="c7" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="모델 호출 경로">
+          <mxGeometry as="geometry" x="75" y="395" width="1156" height="24" />
+        </mxCell>
+        <mxCell id="c8" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#9DBBC5;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="316" y="464" width="486" height="132" />
+        </mxCell>
+        <mxCell id="c9" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="ECS Fargate · 모델 태스크">
+          <mxGeometry as="geometry" x="327" y="468" width="446" height="24" />
+        </mxCell>
+        <mxCell id="c10" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#263442;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="43" y="696" width="1196" height="188" />
+        </mxCell>
+        <mxCell id="c11" parent="1" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.group_aws_cloud;aspect=fixed;fillColor=#263442;strokeColor=#FFFFFF;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="43" y="696" width="24" height="24" />
+        </mxCell>
+        <mxCell id="c12" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="AWS 관리형 서비스">
+          <mxGeometry as="geometry" x="75" y="700" width="1156" height="24" />
+        </mxCell>
+        <mxCell id="c13" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#9DBBC5;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="819" y="464" width="211" height="132" />
+        </mxCell>
+        <mxCell id="c14" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="방화벽 전용 서브넷">
+          <mxGeometry as="geometry" x="830" y="468" width="171" height="24" />
+        </mxCell>
+        <mxCell id="c15" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#9AB451;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="1040" y="464" width="174" height="132" />
+        </mxCell>
+        <mxCell id="c16" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="퍼블릭 서브넷">
+          <mxGeometry as="geometry" x="1051" y="468" width="134" height="24" />
+        </mxCell>
+        <mxCell id="admin" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="56.0" y="142" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c18" parent="admin" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU5Njk4MCIgc3Ryb2tlLXdpZHRoPSIyLjY1IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjIiIHI9IjUuNyIvPjxwYXRoIGQ9Ik0xNyA0MWExMSAxMCAwIDAgMSAyMiAwIi8+PC9nPjwvc3ZnPg==;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c19" parent="admin" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="테넌트 관리자">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="control" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="330.0" y="142" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c21" parent="control" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjE4IiBmaWxsPSIjMDA5Njg4Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTMwIDEyIDE5IDMwaDhsLTIgMTQgMTItMTloLTh6Ii8+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c22" parent="control" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="FastAPI 제어 API">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="enc" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="608.0" y="142" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c24" parent="enc" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.key_management_service;aspect=fixed;fillColor=#DE344C;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c25" parent="enc" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="AWS KMS">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="reg" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="907.0" y="142" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c27" parent="reg" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.aurora;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c28" parent="reg" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Aurora 키 레지스트리">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="valkey" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1214.0" y="142" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c30" parent="valkey" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elasticache_for_valkey;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c31" parent="valkey" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="ElastiCache (Valkey)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="caller" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="56.0" y="503" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c33" parent="caller" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFGN0U3OSIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE4IDE4aDE3bS05IDB2MTVoMTFtLTE5LTEzdjE1aDgiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE4IiByPSI0LjUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjE4IiByPSI0LjUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjM1IiByPSI0LjUiIGZpbGw9IiNFMUY2RjMiLz48Y2lyY2xlIGN4PSIxOCIgY3k9IjM4IiByPSI0LjUiIGZpbGw9IiNFMUY2RjMiLz48L2c+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c34" parent="caller" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="LangGraph">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="policy" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="330.0" y="503" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c36" parent="policy" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjE4IiBmaWxsPSIjMDA5Njg4Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTMwIDEyIDE5IDMwaDhsLTIgMTQgMTItMTloLTh6Ii8+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c37" parent="policy" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="FastAPI 정책 API">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="proxy" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="608.0" y="503" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c39" parent="proxy" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxwYXRoIGZpbGw9IiMyOTVFRTMiIGQ9Ik0xNSAxNWg4djIyaDEzdjhIMTV6Ii8+PGNpcmNsZSBjeD0iMzkiIGN5PSIxOSIgcj0iMTAiIGZpbGw9IiMyMkI0ODIiLz48cGF0aCBkPSJNMzUgMTloOG0tNC00djgiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c40" parent="proxy" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="LiteLLM Proxy">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="fw" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="837.0" y="503" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c42" parent="fw" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.network_firewall;aspect=fixed;fillColor=#DE344C;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c43" parent="fw" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="AWS Network Firewall">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="nat" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1058.0" y="503" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c45" parent="nat" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.nat_gateway;aspect=fixed;fillColor=#824CF4;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c46" parent="nat" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="NAT Gateway">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="llm" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1282.0" y="503" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c48" parent="llm" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU3NjQ3QiIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iMTUiIHk9IjE1IiB3aWR0aD0iMjYiIGhlaWdodD0iMjYiIHJ4PSI2Ii8+PHJlY3QgeD0iMjMiIHk9IjIzIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyIi8+PHBhdGggZD0iTTIyIDEwdjVtMTItNXY1bS0xMiAyNnY1bTEyLTV2NW0xMi0yNGgtNW01IDEyaC01bS0yNi0xMmgtNW01IDEyaC01Ii8+PC9nPjwvc3ZnPg==;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c49" parent="llm" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="LLM 공급자">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="rds" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="330.0" y="748" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c51" parent="rds" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.database;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c52" parent="rds" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Amazon RDS Proxy">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="aurora" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="587.0" y="748" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c54" parent="aurora" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.aurora;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c55" parent="aurora" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Aurora PostgreSQL">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="kms" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="851.0" y="748" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c57" parent="kms" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.key_management_service;aspect=fixed;fillColor=#DE344C;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c58" parent="kms" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="AWS KMS">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="e59" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="등록 · 교체 · 폐기" source="admin" target="control">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e60" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="암호화" source="control" target="enc">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e61" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;" value="버전 커밋" source="control" target="reg">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="418" y="269" />
+              <mxPoint x="995" y="269" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e62" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6;exitY=1;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;" value="변경 알림" source="control" target="valkey">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="435.6" y="317" />
+              <mxPoint x="1302" y="317" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e63" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="캐시 제거" source="valkey" target="policy">
+          <mxGeometry relative="1" as="geometry" x="-0.11999999999999988" y="0">
+            <mxPoint x="0" y="30.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="1319.6" y="375" />
+              <mxPoint x="560" y="375" />
+              <mxPoint x="560" y="496" />
+              <mxPoint x="418" y="496" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e64" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#167ACC;fontSize=12;fontFamily=Arial;fontColor=#167ACC;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="가상 키 · 검사된 청크" source="caller" target="policy">
+          <mxGeometry relative="1" as="geometry" x="-0.2727272727272727" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e65" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#167ACC;fontSize=12;fontFamily=Arial;fontColor=#167ACC;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="localhost" source="policy" target="proxy">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e66" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#167ACC;fontSize=12;fontFamily=Arial;fontColor=#167ACC;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="모델 요청" source="proxy" target="fw">
+          <mxGeometry relative="1" as="geometry" x="0.4742857142857142" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e67" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#167ACC;fontSize=12;fontFamily=Arial;fontColor=#167ACC;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="허용 경로" source="fw" target="nat">
+          <mxGeometry relative="1" as="geometry" x="-0.4610778443113772" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e68" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#167ACC;fontSize=12;fontFamily=Arial;fontColor=#167ACC;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="BYOK / Default" source="nat" target="llm">
+          <mxGeometry relative="1" as="geometry" x="0.3529411764705883" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e69" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="예약 · 조회 · 확정" source="policy" target="rds">
+          <mxGeometry relative="1" as="geometry" x="0.10126582278481022" y="0">
+            <mxPoint x="54.400000000000006" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e70" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="예산 · 키 버전" source="rds" target="aurora">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e71" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="캐시 미스" source="policy" target="kms">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="435.6" y="627" />
+              <mxPoint x="939" y="627" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="aws-agent-3" name="03 도구 실행·승인·재개">
+    <mxGraphModel dx="1450" dy="1000" grid="0" gridSize="16" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1050" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=25;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="도구 실행 · 승인 · 재개">
+          <mxGeometry as="geometry" x="26" y="14" width="1448" height="42" />
+        </mxCell>
+        <mxCell id="c2" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#9862E3;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="40" y="78" width="1420" height="635" />
+        </mxCell>
+        <mxCell id="c3" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="승인 · 도구 실행">
+          <mxGeometry as="geometry" x="51" y="82" width="1380" height="24" />
+        </mxCell>
+        <mxCell id="c4" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#58B5C6;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="40" y="753" width="1420" height="259" />
+        </mxCell>
+        <mxCell id="c5" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="진행 상태 · SSE">
+          <mxGeometry as="geometry" x="79.0" y="757" width="1352.0" height="24" />
+        </mxCell>
+        <mxCell id="client" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="40.0" y="151" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c7" parent="client" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU5Njk4MCIgc3Ryb2tlLXdpZHRoPSIyLjY1IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjIiIHI9IjUuNyIvPjxwYXRoIGQ9Ik0xNyA0MWExMSAxMCAwIDAgMSAyMiAwIi8+PC9nPjwvc3ZnPg==;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c8" parent="client" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="고객 웹 앱">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="control" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="274.0" y="151" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c10" parent="control" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjE4IiBmaWxsPSIjMDA5Njg4Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTMwIDEyIDE5IDMwaDhsLTIgMTQgMTItMTloLTh6Ii8+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c11" parent="control" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="FastAPI 제어 API">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="state" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="510.0" y="151" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c13" parent="state" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c14" parent="state" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Amazon DynamoDB">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="stream" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="733.5" y="151" width="205" height="87" />
+        </mxCell>
+        <mxCell id="c16" parent="stream" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;aspect=fixed;fillColor=#EB7809;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="75.5" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c17" parent="stream" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="DynamoDB Streams · Lambda">
+          <mxGeometry as="geometry" x="0" y="60" width="205" height="32" />
+        </mxCell>
+        <mxCell id="queue" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="983.0" y="151" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c19" parent="queue" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;aspect=fixed;fillColor=#E71978;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c20" parent="queue" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Amazon SQS (작업)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="worker" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1233.0" y="151" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c22" parent="worker" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFGN0U3OSIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE4IDE4aDE3bS05IDB2MTVoMTFtLTE5LTEzdjE1aDgiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE4IiByPSI0LjUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjE4IiByPSI0LjUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjM1IiByPSI0LjUiIGZpbGw9IiNFMUY2RjMiLz48Y2lyY2xlIGN4PSIxOCIgY3k9IjM4IiByPSI0LjUiIGZpbGw9IiNFMUY2RjMiLz48L2c+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c23" parent="worker" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="LangGraph Worker">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="agent" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="274.0" y="387" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c25" parent="agent" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjE4IiBmaWxsPSIjMDA5Njg4Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTMwIDEyIDE5IDMwaDhsLTIgMTQgMTItMTloLTh6Ii8+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c26" parent="agent" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="FastAPI Agent API">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="broker" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="748.0" y="387" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c28" parent="broker" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjE4IiBmaWxsPSIjMDA5Njg4Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTMwIDEyIDE5IDMwaDhsLTIgMTQgMTItMTloLTh6Ii8+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c29" parent="broker" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="FastAPI Tool Broker">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="tools" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1233.0" y="387" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c31" parent="tools" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU5Njk4MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iMTEiIHk9IjE0IiB3aWR0aD0iMzQiIGhlaWdodD0iMjgiIHJ4PSI1Ii8+PHBhdGggZD0iTTEyIDIyaDMybS0yMCA2LTUgNCA1IDRtOC04IDUgNC01IDQiLz48L2c+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c32" parent="tools" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Slack · Jira · 사내 API">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="aurora" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="510.0" y="568" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c34" parent="aurora" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.aurora;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c35" parent="aurora" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Aurora (OAuth)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="kms" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="983.0" y="568" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c37" parent="kms" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.key_management_service;aspect=fixed;fillColor=#DE344C;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c38" parent="kms" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="AWS KMS">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="publish" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="40.0" y="823" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c40" parent="publish" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFGN0U3OSIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE4IDE4aDE3bS05IDB2MTVoMTFtLTE5LTEzdjE1aDgiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE4IiByPSI0LjUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjE4IiByPSI0LjUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjM1IiByPSI0LjUiIGZpbGw9IiNFMUY2RjMiLz48Y2lyY2xlIGN4PSIxOCIgY3k9IjM4IiByPSI0LjUiIGZpbGw9IiNFMUY2RjMiLz48L2c+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c41" parent="publish" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="LangGraph Worker">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="events" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="322.0" y="823" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c43" parent="events" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c44" parent="events" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="DynamoDB (SSE)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="valkey" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="592.0" y="823" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c46" parent="valkey" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elasticache_for_valkey;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c47" parent="valkey" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="ElastiCache (Valkey)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="sse" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="882.0" y="823" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c49" parent="sse" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjE4IiBmaWxsPSIjMDA5Njg4Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTMwIDEyIDE5IDMwaDhsLTIgMTQgMTItMTloLTh6Ii8+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c50" parent="sse" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="FastAPI SSE">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="view" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1233.0" y="823" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c52" parent="view" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU5Njk4MCIgc3Ryb2tlLXdpZHRoPSIyLjY1IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjIiIHI9IjUuNyIvPjxwYXRoIGQ9Ik0xNyA0MWExMSAxMCAwIDAgMSAyMiAwIi8+PC9nPjwvc3ZnPg==;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c53" parent="view" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="고객 웹 앱">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="e54" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#167ACC;fontSize=12;fontFamily=Arial;fontColor=#167ACC;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.3465909090909091;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;" value="진행 · 승인 요청" source="agent" target="client">
+          <mxGeometry relative="1" as="geometry" x="-0.30000000000000004" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="128" y="414" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e55" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#167ACC;fontSize=12;fontFamily=Arial;fontColor=#167ACC;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="승인 제출" source="client" target="control">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e56" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="승인 커밋" source="control" target="state">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e57" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=0;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;" value="체크포인트" source="agent" target="state">
+          <mxGeometry relative="1" as="geometry" x="-0.08000000000000007" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="362" y="292" />
+              <mxPoint x="598" y="292" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e58" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.36829268292682926;entryY=0.3103448275862069;entryPerimeter=0;" value="Outbox" source="state" target="stream">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e59" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6317073170731707;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="큐 전달" source="stream" target="queue">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e60" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="재개" source="queue" target="worker">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e61" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=0;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="실행권 · 상태" source="worker" target="state">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="1321" y="124" />
+              <mxPoint x="598" y="124" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e62" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="짧은 읽기" source="agent" target="broker">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e63" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="승인 후 도구" source="worker" target="broker">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="1321" y="327" />
+              <mxPoint x="836" y="327" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e64" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#167ACC;fontSize=12;fontFamily=Arial;fontColor=#167ACC;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="호출자 OAuth" source="broker" target="tools">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e65" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.4;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="OAuth 암호문" source="broker" target="aurora">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="818.4" y="513" />
+              <mxPoint x="598" y="513" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e66" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="토큰 복호화" source="broker" target="kms">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="853.6" y="536" />
+              <mxPoint x="1071" y="536" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e67" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="실행 결과" source="worker" target="publish">
+          <mxGeometry relative="1" as="geometry" x="0.19999999999999996" y="0">
+            <mxPoint x="0" y="-30.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="1437" y="178" />
+              <mxPoint x="1437" y="730" />
+              <mxPoint x="70" y="730" />
+              <mxPoint x="70" y="850" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e68" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="이벤트 커밋" source="publish" target="events">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e69" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;" value="저장 후 알림" source="publish" target="valkey">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="128" y="963" />
+              <mxPoint x="680" y="963" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e70" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="새 이벤트" source="valkey" target="sse">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e71" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=0;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="Last-Event-ID 조회" source="sse" target="events">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="970" y="797" />
+              <mxPoint x="410" y="797" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e72" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#167ACC;fontSize=12;fontFamily=Arial;fontColor=#167ACC;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="SSE / ALB" source="sse" target="view">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="aws-agent-4" name="04 사용량·과금·감사">
+    <mxGraphModel dx="1450" dy="1080" grid="0" gridSize="16" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1310" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=25;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="사용량 · 과금 · 감사">
+          <mxGeometry as="geometry" x="26" y="14" width="1448" height="42" />
+        </mxCell>
+        <mxCell id="c2" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#9862E3;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="42" y="75" width="1416" height="278" />
+        </mxCell>
+        <mxCell id="c3" parent="1" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.database;aspect=fixed;fillColor=#9862E3;strokeColor=#FFFFFF;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="42" y="75" width="24" height="24" />
+        </mxCell>
+        <mxCell id="c4" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="사용량 확정 및 대사">
+          <mxGeometry as="geometry" x="74" y="79" width="1376" height="24" />
+        </mxCell>
+        <mxCell id="c5" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#58B5C6;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="20" y="398" width="1438" height="510" />
+        </mxCell>
+        <mxCell id="c6" parent="1" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;aspect=fixed;fillColor=#58B5C6;strokeColor=#FFFFFF;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="20" y="398" width="24" height="24" />
+        </mxCell>
+        <mxCell id="c7" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Outbox · 과금 · 감사">
+          <mxGeometry as="geometry" x="52" y="402" width="1398" height="24" />
+        </mxCell>
+        <mxCell id="c8" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#263442;strokeWidth=1.5;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="42" y="959" width="1416" height="310" />
+        </mxCell>
+        <mxCell id="c9" parent="1" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.group_aws_cloud;aspect=fixed;fillColor=#263442;strokeColor=#FFFFFF;connectable=0;pointerEvents=0;" value="">
+          <mxGeometry as="geometry" x="42" y="959" width="24" height="24" />
+        </mxCell>
+        <mxCell id="c10" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="운영 추적">
+          <mxGeometry as="geometry" x="74" y="963" width="1376" height="24" />
+        </mxCell>
+        <mxCell id="litellm" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="50.0" y="132" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c12" parent="litellm" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxwYXRoIGZpbGw9IiMyOTVFRTMiIGQ9Ik0xNSAxNWg4djIyaDEzdjhIMTV6Ii8+PGNpcmNsZSBjeD0iMzkiIGN5PSIxOSIgcj0iMTAiIGZpbGw9IiMyMkI0ODIiLz48cGF0aCBkPSJNMzUgMTloOG0tNC00djgiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c13" parent="litellm" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="LiteLLM Proxy">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="policy" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="285.0" y="132" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c15" parent="policy" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjE4IiBmaWxsPSIjMDA5Njg4Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTMwIDEyIDE5IDMwaDhsLTIgMTQgMTItMTloLTh6Ii8+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c16" parent="policy" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="FastAPI 정책 API">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="source" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="540.0" y="132" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c18" parent="source" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.aurora;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c19" parent="source" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Aurora (호출 원본)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="unknown" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="837.0" y="132" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c21" parent="unknown" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.aurora;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c22" parent="unknown" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Aurora (미확정 호출)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="recon" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1208.0" y="132" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c24" parent="recon" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Q3NzcwRiIgc3Ryb2tlLXdpZHRoPSIyLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0ibTIwIDIwLTggOCA4IDhtMTYtMTYgOCA4LTggOG0tNC0yMS04IDI2Ii8+PHJlY3QgeD0iOSIgeT0iMTAiIHdpZHRoPSIzOCIgaGVpZ2h0PSIzNiIgcng9IjciIG9wYWNpdHk9Ii4yOCIvPjwvZz48L3N2Zz4=;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c25" parent="recon" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Python 대사 Worker">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="relay" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="50.0" y="465" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c27" parent="relay" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Q3NzcwRiIgc3Ryb2tlLXdpZHRoPSIyLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0ibTIwIDIwLTggOCA4IDhtMTYtMTYgOCA4LTggOG0tNC0yMS04IDI2Ii8+PHJlY3QgeD0iOSIgeT0iMTAiIHdpZHRoPSIzOCIgaGVpZ2h0PSIzNiIgcng9IjciIG9wYWNpdHk9Ii4yOCIvPjwvZz48L3N2Zz4=;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c28" parent="relay" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Python Outbox Relay">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="billingq" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="285.0" y="465" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c30" parent="billingq" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;aspect=fixed;fillColor=#E71978;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c31" parent="billingq" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Amazon SQS (과금)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="billing" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="540.0" y="465" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c33" parent="billing" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Q3NzcwRiIgc3Ryb2tlLXdpZHRoPSIyLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0ibTIwIDIwLTggOCA4IDhtMTYtMTYgOCA4LTggOG0tNC0yMS04IDI2Ii8+PHJlY3QgeD0iOSIgeT0iMTAiIHdpZHRoPSIzOCIgaGVpZ2h0PSIzNiIgcng9IjciIG9wYWNpdHk9Ii4yOCIvPjwvZz48L3N2Zz4=;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c34" parent="billing" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Python Billing Worker">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="ledger" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="837.0" y="465" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c36" parent="ledger" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.aurora;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c37" parent="ledger" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Aurora (과금 원장)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="invoice" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1208.0" y="465" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c39" parent="invoice" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU5Njk4MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE2IDEwaDE3bDcgN3YyOUgxNnptMTcgMHY3aDdNMjIgMjVoMTFtLTExIDdoMTFtLTExIDdoOCIvPjwvZz48L3N2Zz4=;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c40" parent="invoice" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="월말 청구서">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="toolout" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="33.0" y="632" width="210" height="87" />
+        </mxCell>
+        <mxCell id="c42" parent="toolout" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;aspect=fixed;fillColor=#EB7809;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="78.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c43" parent="toolout" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="DynamoDB Streams · Lambda">
+          <mxGeometry as="geometry" x="0" y="60" width="210" height="32" />
+        </mxCell>
+        <mxCell id="auditq" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="285.0" y="632" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c45" parent="auditq" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;aspect=fixed;fillColor=#E71978;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c46" parent="auditq" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Amazon SQS (감사)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="auditworker" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="540.0" y="632" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c48" parent="auditworker" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;aspect=fixed;fillColor=#EB7809;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c49" parent="auditworker" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="AWS Lambda (감사)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="audit" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="837.0" y="632" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c51" parent="audit" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;aspect=fixed;fillColor=#C32BCA;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c52" parent="audit" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="DynamoDB (감사)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="admin" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1208.0" y="632" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c54" parent="admin" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjE4IiBmaWxsPSIjMDA5Njg4Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTMwIDEyIDE5IDMwaDhsLTIgMTQgMTItMTloLTh6Ii8+PC9zdmc+;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c55" parent="admin" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="FastAPI 제어 API">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="deepq" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="534.0" y="799" width="188" height="87" />
+        </mxCell>
+        <mxCell id="c57" parent="deepq" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;aspect=fixed;fillColor=#E71978;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="67.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c58" parent="deepq" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Amazon SQS (심층 검사)">
+          <mxGeometry as="geometry" x="0" y="60" width="188" height="32" />
+        </mxCell>
+        <mxCell id="deepworker" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="735.5" y="799" width="191" height="87" />
+        </mxCell>
+        <mxCell id="c60" parent="deepworker" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;aspect=fixed;fillColor=#EB7809;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="68.5" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c61" parent="deepworker" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="AWS Lambda (심층 검사)">
+          <mxGeometry as="geometry" x="0" y="60" width="191" height="32" />
+        </mxCell>
+        <mxCell id="guard" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="946.5" y="799" width="205" height="87" />
+        </mxCell>
+        <mxCell id="c63" parent="guard" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.bedrock;aspect=fixed;fillColor=#188D83;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="75.5" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c64" parent="guard" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Amazon Bedrock Guardrails">
+          <mxGeometry as="geometry" x="0" y="60" width="205" height="32" />
+        </mxCell>
+        <mxCell id="s3" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1208.0" y="799" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c66" parent="s3" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;aspect=fixed;fillColor=#759C2D;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c67" parent="s3" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="Amazon S3 (감사)">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="appobs" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="68.5" y="994" width="245" height="87" />
+        </mxCell>
+        <mxCell id="c69" parent="appobs" vertex="1" style="shape=image;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDQkQ2RTQiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU2Njc3RiIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDEydjMyaDM0TTE3IDM2bDgtNyA2IDIgMTEtMTMiLz48Y2lyY2xlIGN4PSI0MiIgY3k9IjE4IiByPSIzIiBmaWxsPSIjRTdFREY0Ii8+PC9nPjwvc3ZnPg==;aspect=fixed;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="95.5" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c70" parent="appobs" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="FastAPI · LangGraph · LiteLLM">
+          <mxGeometry as="geometry" x="0" y="60" width="245" height="32" />
+        </mxCell>
+        <mxCell id="obs" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="422.0" y="994" width="194" height="87" />
+        </mxCell>
+        <mxCell id="c72" parent="obs" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;aspect=fixed;fillColor=#E71978;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="70.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c73" parent="obs" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="CloudWatch · X-Ray">
+          <mxGeometry as="geometry" x="0" y="60" width="194" height="32" />
+        </mxCell>
+        <mxCell id="keyaudit" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="851.0" y="994" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c75" parent="keyaudit" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.key_management_service;aspect=fixed;fillColor=#DE344C;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c76" parent="keyaudit" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="AWS KMS · IAM">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="trail" parent="1" vertex="1" style="group;connectable=1;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="1208.0" y="994" width="176" height="87" />
+        </mxCell>
+        <mxCell id="c78" parent="trail" vertex="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudtrail;aspect=fixed;fillColor=#E71978;strokeColor=#FFFFFF;connectable=0;pointerEvents=1;" value="">
+          <mxGeometry as="geometry" x="61.0" y="0" width="54" height="54" />
+        </mxCell>
+        <mxCell id="c79" parent="trail" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#172435;connectable=0;pointerEvents=0;" value="CloudTrail · S3">
+          <mxGeometry as="geometry" x="0" y="60" width="176" height="32" />
+        </mxCell>
+        <mxCell id="e80" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="토큰 · 요청 ID" source="litellm" target="policy">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e81" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="사용량 확정" source="policy" target="source">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e82" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#B63A49;fontSize=12;fontFamily=Arial;fontColor=#B63A49;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;" value="미확정" source="policy" target="unknown">
+          <mxGeometry relative="1" as="geometry" x="0.26" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="373" y="260" />
+              <mxPoint x="925" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e83" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="대사" source="unknown" target="recon">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e84" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.6;entryY=1;entryPerimeter=0;" value="복구된 사용량" source="recon" target="source">
+          <mxGeometry relative="1" as="geometry" x="-0.05999999999999994" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="1296" y="316" />
+              <mxPoint x="645.6" y="316" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e85" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="Outbox 읽기" source="source" target="relay">
+          <mxGeometry relative="1" as="geometry" x="-0.5951086956521738" y="0">
+            <mxPoint x="43.8" y="0" as="offset" />
+            <Array as="points">
+              <mxPoint x="628" y="378" />
+              <mxPoint x="221" y="378" />
+              <mxPoint x="221" y="440" />
+              <mxPoint x="138" y="440" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e86" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="발행" source="relay" target="billingq">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e87" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="소비" source="billingq" target="billing">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e88" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="멱등 적재" source="billing" target="ledger">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e89" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="월말 합산" source="ledger" target="invoice">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e90" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="호출 이력" source="relay" target="auditq">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="138" y="588" />
+              <mxPoint x="373" y="588" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e91" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6285714285714286;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="도구 · 승인" source="toolout" target="auditq">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e92" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="소비" source="auditq" target="auditworker">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e93" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="적재" source="auditworker" target="audit">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e94" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#536476;fontSize=12;fontFamily=Arial;fontColor=#536476;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=0;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="감사 조회" source="audit" target="admin">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e95" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="검사 후보" source="auditworker" target="deepq">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="34.790000000000006" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e96" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6436170212765957;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3586387434554974;entryY=0.3103448275862069;entryPerimeter=0;" value="소비" source="deepq" target="deepworker">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e97" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=block;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6413612565445026;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.36829268292682926;entryY=0.3103448275862069;entryPerimeter=0;" value="ApplyGuardrail" source="deepworker" target="guard">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e98" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="감사 보관" source="audit" target="s3">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="925" y="749" />
+              <mxPoint x="1296" y="749" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e99" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.610204081632653;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.36082474226804123;entryY=0.3103448275862069;entryPerimeter=0;" value="ADOT" source="appobs" target="obs">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e100" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.75;strokeColor=#7251A5;fontSize=12;fontFamily=Arial;fontColor=#7251A5;labelBackgroundColor=none;endArrow=block;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=5 4;jumpStyle=arc;jumpSize=7;exitX=0.6534090909090909;exitY=0.3103448275862069;exitPerimeter=0;entryX=0.3465909090909091;entryY=0.3103448275862069;entryPerimeter=0;" value="AWS 관리 이벤트" source="keyaudit" target="trail">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <mxPoint x="0" y="-15.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lf-audit" value="Langfuse · 실행 추적&#10;전용 PostgreSQL · Valkey · ClickHouse · S3&#10;자체 호스팅 / 과금 원장과 분리 · 자세한 연결은 05" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#6F42A8;strokeWidth=1.5;fontColor=#172435;fontSize=17;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="422" y="1145" width="650" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="lf-audit-edge" value="ADOT · OTLP/HTTP" parent="1" edge="1" source="appobs" target="lf-audit" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#C76A12;fontColor=#C76A12;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0.4" y="0">
+            <mxPoint as="offset" x="0" y="-17" />
+            <Array as="points">
+              <mxPoint x="191" y="1197.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="aws-agent-5" name="05 관측성·경보·감사">
+    <mxGraphModel dx="1700" dy="1400" grid="0" gridSize="16" page="1" pageScale="1" pageWidth="1700" pageHeight="1440" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="AI Agent 관측성 · 실행 추적부터 경보와 감사까지" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=27;fontStyle=1;fontColor=#172435;connectable=0;">
+          <mxGeometry x="30" y="20" width="1600" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="동일 AWS 리전 · Langfuse는 별도 관측 VPC에 자체 호스팅 · 앱/과금 저장소와 자원 분리" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#526579;connectable=0;">
+          <mxGeometry x="30" y="67" width="1640" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="runtime" value="" parent="1" vertex="1" style="rounded=0;html=0;fillColor=#FFFCF7;strokeColor=#DFCBAA;strokeWidth=1.5;connectable=0;">
+          <mxGeometry x="20" y="112" width="1660" height="815" as="geometry" />
+        </mxCell>
+        <mxCell id="runtime-title" value="운영 관측 — 비동기 수집, 장애 시 요청 경로와 분리" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#172435;connectable=0;">
+          <mxGeometry x="40" y="126" width="1620" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="apps" value="FastAPI Agent / 정책 API&#10;LangGraph Worker · Tool Broker&#10;&#10;OTel SDK · Langfuse 속성&#10;API → 모델 → 도구 Span&#10;민감 원문 · 키 · OAuth 수집 제외" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#146C94;strokeWidth=1.5;fontColor=#172435;fontSize=18;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="50" y="180" width="300" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="collector" value="ADOT Collector&#10;ECS 태스크별 사이드카&#10;&#10;속성 허용 목록 · 마스킹&#10;배치 · 메모리/재시도 상한&#10;목적지별 큐 · 실패 지표" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFF7ED;strokeColor=#C76A12;strokeWidth=1.5;fontColor=#172435;fontSize=18;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="440" y="180" width="290" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="langfuse" value="Langfuse — Agent 실행 분석&#10;&#10;Web + Worker: ECS, 여러 AZ에 배치 / 내부 ALB&#10;전용 PostgreSQL · Valkey · ClickHouse · S3&#10;&#10;세션 → 턴 → 모델 호출 / 도구 실행&#10;토큰 · 비용 · 지연 · 오류 · 모델 / 정책 버전&#10;운영자 전용 접근 · 고객 조회는 테넌트 검증 API" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#6F42A8;strokeWidth=1.5;fontColor=#172435;fontSize=18;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="850" y="160" width="780" height="230" as="geometry" />
+        </mxCell>
+        <mxCell id="xray" value="AWS X-Ray&#10;서비스·DB·외부 호출 병목&#10;인프라 트레이스 샘플링" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#C76A12;strokeWidth=1.5;fontColor=#172435;fontSize=18;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="850" y="470" width="320" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="cw" value="Amazon CloudWatch&#10;Logs · Metrics · Container Insights&#10;&#10;p99 정책 지연 / SSE 진행 지연&#10;429 · 오류율 · DB 잠금 · CPU&#10;큐 대기 · DLQ · 미정산 · 수집 실패" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#C76A12;strokeWidth=1.5;fontColor=#172435;fontSize=17;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="1270" y="470" width="360" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="infra" value="ALB · ECS · Aurora · DynamoDB&#10;SQS / DLQ · Valkey · KMS&#10;AWS 리소스 기본 지표" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#146C94;strokeWidth=1.5;fontColor=#172435;fontSize=17;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="50" y="470" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="logs" value="앱 JSON 로그 · awslogs&#10;trace_id / span_id로 연결" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#146C94;strokeWidth=1.5;fontColor=#172435;fontSize=17;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="50" y="650" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="alarms" value="CloudWatch Alarms&#10;지연 · 오류 · DLQ · 감사 지연&#10;Outbox / 수집기 heartbeat 누락" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFF7ED;strokeColor=#C76A12;strokeWidth=1.5;fontColor=#172435;fontSize=17;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="1270" y="725" width="360" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="sns" value="Amazon SNS → 온콜&#10;대시보드 · Trace · 대응 절차 링크" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#C76A12;strokeWidth=1.5;fontColor=#172435;fontSize=16;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="1270" y="855" width="360" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="context" value="연결 기준과 데이터 보호&#10;&#10;tenant / user / session / turn / llm_call_id&#10;trace_id · span_id를 HTTP, Outbox, SQS로 전달&#10;승인 재개는 새 Trace + 원래 Trace 연결&#10;외부 API에는 내부 baggage 전송 금지&#10;지표에는 service / model / status 등 제한된 차원만 사용" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.5;fontColor=#172435;fontSize=17;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="440" y="700" width="730" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" value="OTLP" parent="1" edge="1" source="apps" target="collector" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#C76A12;fontColor=#C76A12;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="0" y="-16" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t2" value="OTLP/HTTP" parent="1" edge="1" source="collector" target="langfuse" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#C76A12;fontColor=#C76A12;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5434782608695652;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="0" y="-16" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t3" value="트레이스" parent="1" edge="1" source="collector" target="xray" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#C76A12;fontColor=#C76A12;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="0" y="-16" />
+            <Array as="points">
+              <mxPoint x="585" y="430" />
+              <mxPoint x="1010" y="430" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t4" value="샘플링 전 지표" parent="1" edge="1" source="collector" target="cw" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#C76A12;fontColor=#C76A12;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=0.85;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="0" y="-15" />
+            <Array as="points">
+              <mxPoint x="686.5" y="415" />
+              <mxPoint x="1450" y="415" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t5" value="AWS 서비스 기본 지표" parent="1" edge="1" source="infra" target="cw" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#C76A12;fontColor=#C76A12;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.3055555555555556;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="0" y="-17" />
+            <Array as="points">
+              <mxPoint x="390" y="525" />
+              <mxPoint x="390" y="615" />
+              <mxPoint x="1240" y="615" />
+              <mxPoint x="1240" y="525" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t6" value="JSON 로그" parent="1" edge="1" source="logs" target="cw" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#C76A12;fontColor=#C76A12;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.85;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="0" y="-16" />
+            <Array as="points">
+              <mxPoint x="1215" y="690" />
+              <mxPoint x="1215" y="623" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t7" value="" parent="1" edge="1" source="cw" target="alarms" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#C76A12;fontColor=#C76A12;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="0" y="-16" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t8" value="" parent="1" edge="1" source="alarms" target="sns" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#C76A12;fontColor=#C76A12;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="0" y="-16" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="durable" value="" parent="1" vertex="1" style="rounded=0;html=0;fillColor=#FCFAFF;strokeColor=#CAB9E2;strokeWidth=1.5;connectable=0;">
+          <mxGeometry x="20" y="965" width="1660" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="durable-title" value="전건 과금·감사 — 샘플링하지 않음 / CloudTrail과 앱 감사는 별도 기록" parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#172435;connectable=0;">
+          <mxGeometry x="40" y="979" width="1620" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="outbox" value="Aurora / DynamoDB&#10;호출 · 도구 · 승인 원본&#10;상태와 Outbox를 함께 저장" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#7251A5;strokeWidth=1.5;fontColor=#172435;fontSize=18;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="50" y="1040" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="queues" value="과금 / 감사 SQS + DLQ&#10;Relay · Streams / Lambda&#10;중복 제거 · 재처리" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#7251A5;strokeWidth=1.5;fontColor=#172435;fontSize=18;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="440" y="1040" width="290" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="durable-stores" value="Aurora 과금 원장&#10;DynamoDB 감사 조회&#10;5개 식별 축 · 전건 이력" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#7251A5;strokeWidth=1.5;fontColor=#172435;fontSize=18;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="850" y="1040" width="320" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="S3 감사 아카이브&#10;앱 감사 / CloudTrail 버킷 분리&#10;&#10;KMS 암호화 · 최소 권한&#10;보존·삭제 정책 / 무결성 검증" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#587B2B;strokeWidth=1.5;fontColor=#172435;fontSize=18;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="1270" y="1165" width="360" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="awsapi" value="KMS · IAM · AWS API&#10;키 사용 / 권한 변경" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#587B2B;strokeWidth=1.5;fontColor=#172435;fontSize=18;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="50" y="1250" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="cloudtrail" value="AWS CloudTrail&#10;관리 이벤트 + 로그 검증용 digest" parent="1" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#587B2B;strokeWidth=1.5;fontColor=#172435;fontSize=17;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;">
+          <mxGeometry x="440" y="1250" width="290" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="발행" parent="1" edge="1" source="outbox" target="queues" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#7251A5;fontColor=#7251A5;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="0" y="-16" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a2" value="Worker / Lambda" parent="1" edge="1" source="queues" target="durable-stores" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#7251A5;fontColor=#7251A5;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="0" y="-16" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a3" value="앱 감사" parent="1" edge="1" source="durable-stores" target="s3" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#7251A5;fontColor=#7251A5;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.20588235294117646;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="30" y="-16" />
+            <Array as="points">
+              <mxPoint x="1210" y="1095" />
+              <mxPoint x="1210" y="1200" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a4" value="관리 이벤트" parent="1" edge="1" source="awsapi" target="cloudtrail" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#587B2B;fontColor=#587B2B;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="0" y="-16" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a5" value="CloudTrail 로그 + digest" parent="1" edge="1" source="cloudtrail" target="s3" style="noEdgeStyle=1;rounded=0;html=0;strokeWidth=1.8;strokeColor=#587B2B;fontColor=#587B2B;fontFamily=Arial;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.7352941176470589;entryPerimeter=0;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <mxPoint as="offset" x="0" y="-16" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="foot" value="운영 추적은 유실될 수 있으므로 청구·전건 조회의 원본으로 쓰지 않음. 공급자 사용량 대사와 감사 누락 검사는 별도로 수행." parent="1" vertex="1" style="text;html=0;whiteSpace=wrap;overflow=hidden;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#526579;connectable=0;">
+          <mxGeometry x="45" y="1405" width="1610" height="28" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
