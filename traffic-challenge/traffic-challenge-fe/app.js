@@ -7,6 +7,11 @@ const records = new Map();
 const processing = new Set();
 let generation = 0;
 let productId = null;
+let checkout = false;
+let catalogPage = 1;
+const pageSize = 6;
+const featuredIds = [1, 7, 2, 8, 3, 9];
+const spectator = new URLSearchParams(location.search).get('spectator') === '1';
 
 function uuid() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -66,8 +71,9 @@ async function api(path, body) {
 }
 
 function heartbeat() {
+  if (spectator) return Promise.resolve();
   return api('/presence/heartbeat', {
-    userId: read('localStorage', 'moeum.user') || userId, tabId, productId
+    userId: read('localStorage', 'moeum.user') || userId, tabId, productId: checkout ? null : productId
   }).catch(() => {});
 }
 
@@ -77,44 +83,88 @@ function refreshStats() {
   const version = ++statsVersion;
   const currentPage = generation;
   const metrics = [['#online', '/presence', 'count'], ['#sales', '/statistics/sales', 'totalAmount']];
-  if (productId !== null) metrics.push(['#watchers', '/products/' + productId + '/presence', 'count']);
+  if (productId !== null && !checkout) metrics.push(['#watchers', '/products/' + productId + '/presence', 'count']);
   for (const [selector, path, field] of metrics) {
-    api(path).then(data => show(numbers.format(data[field]))).catch(() => show('—'));
+    api(path).then(data => show(data[field])).catch(() => show(null));
     function show(value) {
       const node = document.querySelector(selector);
       if (node && currentPage === generation && version >= (displayedStats.get(selector) || 0)) {
         displayedStats.set(selector, version);
-        node.textContent = value;
+        const valid = Number.isFinite(value) && value >= 0;
+        node.textContent = valid ? numbers.format(value) : '—';
+        if (valid && selector === '#sales' && spectator && window.parent !== window) {
+          window.parent.postMessage({type: 'traffic-challenge:sales', amount: value}, '*');
+        }
       }
     }
   }
 }
 
 function artwork(id) {
-  const art = element('div', 'art tone' + ((Number(id) - 1) % 6));
+  const art = element('div', 'art tone' + (Number(id) - 1));
   art.setAttribute('aria-hidden', 'true');
   art.append(element('span', 'shape'));
   return art;
 }
 
+function productPrices(product) {
+  const row = element('div', 'product-prices');
+  if (product.discountRate > 0) {
+    row.append(element('strong', 'discount', product.discountRate + '% 할인'));
+  }
+  row.append(element('strong', 'sale-price', money(product.price)));
+  if (product.originalPrice > product.price) {
+    const listPrice = element('del', 'list-price', money(product.originalPrice));
+    listPrice.setAttribute('aria-label', '정가 ' + money(product.originalPrice));
+    row.append(listPrice);
+  }
+  return row;
+}
+
 function catalog(products) {
-  document.title = '상품 목록 · 모음상점';
+  document.title = '상품 목록 · CLOUD CLUB STORE';
   const heading = element('div', 'heading');
   heading.append(element('h1', '', '상품 목록'), element('span', '', '총 ' + products.length + '개'));
   const grid = element('div', 'grid');
-  for (const product of products) {
+  const pages = Math.max(1, Math.ceil(products.length / pageSize));
+  catalogPage = Math.min(pages, catalogPage);
+  const start = (catalogPage - 1) * pageSize;
+  const byId = new Map(products.map(product => [product.id, product]));
+  const featured = featuredIds.map(id => byId.get(id)).filter(Boolean);
+  const ordered = featured.concat(products.filter(product => !featuredIds.includes(product.id)));
+  for (const product of ordered.slice(start, start + pageSize)) {
     const link = element('a', 'card');
     link.href = '#/products/' + encodeURIComponent(product.id);
     const info = element('div', 'card-info');
     const text = element('div');
-    text.append(element('h2', '', product.name), element('span', 'price', money(product.price)));
+    text.append(element('h2', '', product.name), productPrices(product));
     const arrow = element('span', 'arrow', '↗');
     arrow.setAttribute('aria-hidden', 'true');
     info.append(text, arrow);
     link.append(artwork(product.id), info);
     grid.append(link);
   }
-  view.replaceChildren(heading, products.length ? grid : element('p', 'muted', '등록된 상품이 없습니다.'));
+  const promo = element('section', 'promo');
+  const time = element('time', 'promo-time', '13:00');
+  time.dateTime = '13:00';
+  const promotion = element('div');
+  promotion.append(element('small', '', 'GRAND OPEN'), element('p', '', 'BLACK FRIDAY'),
+    element('span', '', '전 상품 특별 할인'));
+  promo.append(promotion, time);
+  view.replaceChildren(promo, heading, products.length ? grid : element('p', 'muted', '등록된 상품이 없습니다.'));
+  if (pages > 1) {
+    const pager = element('nav', 'pager');
+    pager.setAttribute('aria-label', '상품 목록 페이지');
+    for (const [label, offset] of [['이전', -1], ['다음', 1]]) {
+      const change = button(label, 'page-button', () => {
+        location.hash = '/?page=' + (catalogPage + offset);
+      });
+      change.disabled = catalogPage + offset < 1 || catalogPage + offset > pages;
+      pager.append(change);
+      if (offset < 0) pager.append(element('span', '', catalogPage + ' / ' + pages));
+    }
+    view.append(pager);
+  }
 }
 
 function orderKey(id) { return 'moeum.order.' + id; }
@@ -135,13 +185,19 @@ function persist(record) {
 }
 
 function buy(product) {
-  const record = {orderId: uuid(), productId: product.id, amount: product.price, status: 'PENDING'};
-  if (!persist(record)) {
-    records.delete(product.id);
-    document.querySelector('#order').replaceChildren(element('p', '', '주문을 시작하려면 브라우저의 세션 저장소를 허용해 주세요.'));
+  const paymentHash = '#/products/' + product.id + '/payment';
+  if (recordFor(product.id)?.status === 'PENDING') {
+    location.hash = paymentHash;
     return;
   }
-  drawOrder(product);
+  const record = {orderId: uuid(), productId: product.id, product, amount: product.price, status: 'PENDING'};
+  if (!persist(record)) {
+    records.delete(product.id);
+    document.querySelector('#order, .checkout-link').replaceWith(element('p', '', '주문을 시작하려면 브라우저의 세션 저장소를 허용해 주세요.'));
+    return;
+  }
+  if (checkout) drawOrder(product);
+  else location.hash = paymentHash;
   reconcile(record, true);
 }
 
@@ -149,18 +205,23 @@ function drawOrder(product) {
   const area = document.querySelector('#order');
   if (!area || product.id !== productId) return;
   const record = recordFor(product.id);
+  document.querySelector('.payment-amount strong').textContent = money(record?.amount ?? product.price);
   if (!record) {
-    area.replaceChildren(button('주문하기', 'primary', () => buy(product)));
+    area.replaceChildren(button(money(product.price) + ' 결제하기', 'primary', () => buy(product)));
     return;
   }
   const approved = record.status === 'APPROVED';
   const pending = record.status === 'PENDING';
   const title = approved ? '결제 완료' : pending ? '결제 확인 중' : '결제 실패';
   const detail = approved ? money(record.amount) + ' 결제가 승인되었습니다.'
-    : pending ? '결제 결과를 확인하면 이곳에 표시됩니다.' : '이 주문의 결제가 승인되지 않았습니다.';
+    : pending ? '외부 결제 서버에서 승인 결과를 확인하고 있습니다.' : '이 주문의 결제가 승인되지 않았습니다.';
   area.replaceChildren(element('h2', '', title), element('p', '', detail),
     element('p', 'receipt', '주문번호 ' + record.orderId));
-  if (!pending) area.append(button('새로 주문하기', 'secondary', () => buy(product)));
+  if (!pending) {
+    const back = element('a', 'secondary', '상품 목록으로');
+    back.href = '#/?page=' + catalogPage;
+    area.append(back);
+  }
 }
 
 // Recover the original intent before transmitting again, even if POST never returned.
@@ -196,39 +257,66 @@ async function reconcile(record, submitFirst = false) {
 let activeProduct = null;
 function detail(product) {
   activeProduct = product;
-  document.title = product.name + ' · 모음상점';
+  document.title = product.name + ' · CLOUD CLUB STORE';
   const back = element('a', 'back', '← 상품 목록');
-  back.href = '#/';
+  back.href = '#/?page=' + catalogPage;
   const section = element('section', 'detail');
   const info = element('div');
   const watch = element('p', 'watch');
   const count = element('span', '', '—');
   count.id = 'watchers';
   watch.append(element('i'), '지금 ', count, '명이 보고 있어요');
+  const action = button('구매하기', 'primary checkout-link', () => buy(product));
+  const record = recordFor(product.id);
+  if (record?.status === 'PENDING') action.textContent = '결제 상태 확인';
+  info.append(watch, element('h1', '', product.name), element('p', 'description', product.description),
+    productPrices(product), action);
+  section.append(artwork(product.id), info);
+  view.replaceChildren(back, section);
+}
+
+function payment(product) {
+  activeProduct = product;
+  document.title = '결제 · ' + product.name + ' · CLOUD CLUB STORE';
+  const back = element('a', 'back', '← 상품 상세');
+  back.href = '#/products/' + product.id;
+  const section = element('section', 'payment');
+  const summary = element('div', 'payment-summary');
+  const details = element('div');
+  details.append(element('h2', '', product.name), productPrices(product), element('small', 'muted', '수량 1개'));
+  summary.append(artwork(product.id), details);
+  const amount = element('div', 'payment-amount');
+  const record = recordFor(product.id);
+  amount.append(element('span', '', '결제 금액'), element('strong', '', money(record?.amount ?? product.price)));
   const order = element('div', 'order');
   order.id = 'order';
   order.setAttribute('aria-live', 'polite');
-  info.append(watch, element('h1', '', product.name), element('p', 'description', product.description),
-    element('p', 'detail-price', money(product.price)), order);
-  section.append(artwork(product.id), info);
+  section.append(element('h1', '', '주문 결제'), summary, amount, order);
   view.replaceChildren(back, section);
   drawOrder(product);
-  const record = recordFor(product.id);
   if (record) reconcile(record);
 }
 
 async function route() {
   const version = ++generation;
-  const match = location.hash.match(/^#\/products\/(\d+)$/);
+  const match = location.hash.match(/^#\/products\/(\d+)(\/payment)?$/);
+  checkout = Boolean(match?.[2]);
+  if (!match) {
+    const page = Number(new URLSearchParams(location.hash.split('?')[1]).get('page'));
+    catalogPage = Number.isSafeInteger(page) && page > 0 ? page : 1;
+  }
   productId = match ? Number(match[1]) : null;
   activeProduct = null;
+  document.querySelector('.event-board').hidden = productId !== null;
   view.replaceChildren(element('p', 'loading', '상품을 불러오는 중입니다.'));
   window.scrollTo(0, 0);
   heartbeat().then(() => { if (version === generation) refreshStats(); });
   try {
-    const data = await api(productId === null ? '/products' : '/products/' + productId);
+    const savedProduct = checkout && recordFor(productId)?.product;
+    const data = savedProduct || await api(productId === null ? '/products' : '/products/' + productId);
     if (generation !== version) return;
     if (productId === null) catalog(data);
+    else if (checkout) payment(data);
     else { detail(data); refreshStats(); }
   } catch (error) {
     if (generation !== version) return;

@@ -4,24 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0f172a">
-  <title>모음상점</title>
+  <title>CLOUD CLUB STORE</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
 </head>
 <body>
   <header><div class="wrap nav">
-    <a class="brand" href="#/" aria-label="모음상점 홈"><span class="brand-mark" aria-hidden="true"></span>모음상점</a>
+    <a class="brand" href="#/" aria-label="CLOUD CLUB STORE 홈"><span class="brand-mark" aria-hidden="true"></span>CLOUD CLUB STORE</a>
+    <span class="header-online"><span aria-hidden="true">●</span> LIVE · 현재 접속 <strong id="online">—</strong>명</span>
     <a class="nav-link" href="#/">상품 둘러보기 <span aria-hidden="true">↗</span></a>
   </div></header>
   <main class="wrap">
-    <section class="totals" aria-label="상점 실시간 현황">
-      <div><span class="stat-label"><i></i>현재 접속</span><strong id="online">—</strong><small>명</small></div>
-      <div><span class="stat-label">누적 승인 거래액</span><strong id="sales">—</strong><small>원</small></div>
+    <section class="event-board" aria-labelledby="event-title">
+      <h2 id="event-title">블랙프라이데이 실시간 현황</h2>
+      <div class="event-metrics">
+        <div>
+          <div class="event-label">누적 승인 거래액</div>
+          <strong class="event-amount" id="sales">—</strong> 원
+        </div>
+      </div>
     </section>
     <div id="view"></div>
     <noscript>상품과 주문 결과를 확인하려면 자바스크립트를 켜 주세요.</noscript>
   </main>
-  <footer class="wrap"><span>모음상점</span><span>Traffic Challenge</span></footer>
+  <footer class="wrap"><span>CLOUD CLUB STORE</span><span>Traffic Challenge</span></footer>
 </body>
 </html>

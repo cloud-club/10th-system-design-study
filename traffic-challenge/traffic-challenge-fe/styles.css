@@ -117,42 +117,38 @@ header {
   padding-left: 5px;
 }
 
-.totals {
+.event-board {
+  margin-top: 24px;
+  padding: clamp(18px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: linear-gradient(115deg, var(--blue-900), var(--slate-900));
+}
+
+.event-board h2 {
+  margin: 0 0 18px;
+  font-size: clamp(1.15rem, 2.4vw, 1.65rem);
+}
+
+.event-metrics {
   display: flex;
+  align-items: end;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--line);
-  padding: 17px 0;
-  gap: 32px;
+  gap: 16px clamp(26px, 6vw, 80px);
 }
 
-.totals>div {
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
-}
+.event-label { color: var(--soft); font-size: .9rem; }
+.event-amount, .event-count { font-variant-numeric: tabular-nums; line-height: 1.25; }
+.event-amount { font-size: clamp(2rem, 5.5vw, 4rem); letter-spacing: -.035em; }
+.event-count { color: var(--blue-300); font-size: clamp(1.5rem, 3.4vw, 2.5rem); }
 
-.stat-label {
-  color: var(--soft);
-  margin-right: 8px;
-  font-size: .8rem;
-}
-
-.stat-label i,.watch i {
+.watch i {
   display: inline-block;
   width: 7px;
   height: 7px;
   border-radius: 99px;
   margin-right: 7px;
   background: var(--blue-400);
-}
-
-.totals strong {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.03em;
-}
-
-.totals small {
-  font-size: .78rem;
 }
 
 .heading {
@@ -215,7 +211,7 @@ header {
   opacity: .1;
 }
 
-/* Product illustrations are drawn locally, using the catalogue's six desk accessories. */
+/* Product illustrations are drawn locally, for the desk accessories and cloud merchandise. */
 .art {
   container-type: inline-size;
 }
@@ -425,6 +421,44 @@ header {
   height: 15%;
 }
 
+.tone6 { --field: #d5e7f1; --dye: #42719b; }
+.tone6 .shape {
+  width: 31%; aspect-ratio: 1.02; border-radius: 8% 8% 34% 34%;
+  background: linear-gradient(110deg, #fffaf2, #cedee9);
+  box-shadow: inset 0 1.9cqw #a6bfcc, inset 0 2.7cqw #f6fbfc;
+  transform: rotate(-8deg);
+}
+.tone6 .shape::before {
+  content: ""; position: absolute; left: 94%; top: 19%; width: 29%; height: 40%;
+  border: 1.9cqw solid #d3e1e6; border-left: 0; border-radius: 0 55% 55% 0;
+}
+.tone6 .shape::after {
+  content: "☁"; position: absolute; inset: 16% 0 0; text-align: center; font-size: 15cqw;
+}
+.tone7 { --field: #cbdad8; --dye: #314d51; }
+.tone7 .shape {
+  width: 31%; aspect-ratio: .9; border: 1.6cqw solid #41575d; border-radius: 1.6cqw;
+  background: repeating-linear-gradient(0deg, #33434a 0 7cqw, #75878a 7cqw 8.2cqw);
+  box-shadow: 2cqw 1cqw #253a41; transform: rotate(5deg);
+}
+.tone7 .shape::before {
+  content: ""; position: absolute; bottom: 104%; left: 20%; width: 2cqw; height: 9cqw;
+  background: #cc825c; box-shadow: 4cqw 1cqw #44768a, 8cqw -.8cqw #e3b152;
+}
+.tone7 .shape::after {
+  content: ""; position: absolute; left: 12%; top: 15%; width: 1.4cqw; height: 1.4cqw;
+  border-radius: 50%; background: #99eabe; box-shadow: 0 8.2cqw #99eabe, 0 16.4cqw #99eabe;
+}
+.tone8 { --field: #dfe9c7; --dye: #244a33; }
+.tone8 .shape {
+  width: 35%; aspect-ratio: 1.26; border-radius: 14%; transform: rotate(-9deg);
+  background: #56926b; box-shadow: 1.2cqw 2cqw #417154;
+}
+.tone8 .shape::after {
+  content: "200 OK"; position: absolute; inset: 4% 8% 16%; display: grid; place-items: center;
+  background: #a8d4a8; border-radius: 13%; font: bold 5.2cqw monospace;
+}
+
 .card-info {
   padding: 16px 20px;
   display: flex;
@@ -572,9 +606,6 @@ main {
   .detail {
     gap: 24px;
   }
-  .totals {
-    gap: 16px;
-  }
   .detail .art {
     aspect-ratio: 1;
   }
@@ -593,17 +624,6 @@ main {
   .brand-mark {
     width: 24px;
     height: 24px;
-  }
-  .totals {
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .stat-label {
-    margin-right: 3px;
-    font-size: .73rem;
-  }
-  .totals strong {
-    font-size: .9rem;
   }
   .detail {
     display: block;
@@ -643,3 +663,109 @@ main {
     transition: none!important;
   }
 }
+
+.header-online {
+  color: var(--soft);
+  font-size: .85rem;
+  margin-left: auto;
+  margin-right: 1.5rem;
+}
+
+.header-online > span { color: var(--blue-400); }
+
+@media (max-width: 560px) {
+  .header-online { margin-right: 0; white-space: nowrap; font-size: .76rem; }
+  .brand { font-size: 1rem; gap: .45rem; white-space: nowrap; }
+  .brand-mark { width: 18px; height: 18px; }
+  .nav-link { display: none; }
+}
+
+
+
+.promo {
+  margin: 1.5rem 0;
+  padding: 1.1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-radius: var(--button-radius);
+  background: linear-gradient(110deg, var(--blue-700), var(--blue-900));
+}
+
+.promo { justify-content: space-between; }
+.promo small { color: var(--blue-300); font-weight: 700; letter-spacing: .12em; }
+.promo p {
+  font-size: clamp(1.4rem, 4vw, 2.4rem);
+  line-height: 1.15;
+  margin: 0;
+  font-weight: 700;
+}
+
+.promo-time {
+  color: white;
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.product-prices {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .15em .6em;
+  font-variant-numeric: tabular-nums;
+}
+
+.discount { color: var(--blue-300); }
+.list-price { color: var(--soft); font-size: .82em; }
+.detail .product-prices { margin: 1rem 0 1.5rem; font-size: 1.25rem; }
+.checkout-link { display: block; text-align: center; }
+
+.pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-button {
+  padding: .4rem .85rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: .5rem;
+}
+
+.page-button:disabled { opacity: .45; cursor: default; }
+
+.payment {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+.payment h1,.payment h2 { margin: 0; }
+.payment h1 { color: var(--blue-300); }
+.payment-summary {
+  display: grid;
+  grid-template-columns: minmax(5rem, 30%) 1fr;
+  align-items: center;
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.payment-summary .art { border-radius: var(--button-radius); }
+.payment-summary h2 { font-size: 1.12rem; }
+.payment-amount {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 1.5rem 0 .75rem;
+}
+
+.payment-amount strong { font-size: 1.4rem; }

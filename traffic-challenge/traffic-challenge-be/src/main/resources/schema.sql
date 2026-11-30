@@ -5,6 +5,13 @@ CREATE TABLE IF NOT EXISTS products (
     price BIGINT NOT NULL
 ) CHARACTER SET utf8mb4;
 
+CREATE TABLE IF NOT EXISTS product_list_prices (
+    product_id BIGINT PRIMARY KEY,
+    original_price BIGINT NOT NULL,
+    CHECK (original_price > 0),
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS presence_sessions (
     user_id CHAR(36) NOT NULL,
     tab_id CHAR(36) NOT NULL,

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팀 상점 비교 · Cloud Club</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./ops.css">
+  <script src="./ops.js" defer></script>
+</head>
+<body>
+  <main class="ops">
+    <h1>팀 상점 비교</h1>
+    <details><summary>팀별 상점 주소 설정</summary>
+      <form id="sources">
+        <label>A팀 <input type="url" name="a" placeholder="https://team-a.example.com"></label>
+        <label>B팀 <input type="url" name="b" placeholder="https://team-b.example.com"></label>
+        <label>C팀 <input type="url" name="c" placeholder="https://team-c.example.com"></label>
+        <button>적용</button>
+      </form>
+    </details>
+    <section id="teams" aria-label="팀별 실시간 현황"></section>
+  </main>
+  <template id="team">
+    <article><h2></h2><p>누적 승인 거래액</p><strong>—</strong><small></small></article>
+  </template>
+</body>
+</html>

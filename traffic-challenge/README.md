@@ -12,6 +12,7 @@ docker compose ps
 ```
 
 - [상점](http://localhost:18800)에서 상품을 선택하고 주문한다. 기본 결제 처리 지연은 2~10초다.
+- [운영진 팀 비교 화면](http://localhost:18800/ops.html)에서 세 팀의 상점과 누적 승인 거래액을 확인한다. 로컬 기본값은 A팀 한 곳이다. 행사 때 각 팀의 상점 주소를 입력하고 적용한 뒤 현재 URL을 공유한다.
 - [User API 명세](http://localhost:18801/swagger-ui.html)와 [Payment API 명세](http://localhost:18802/docs)에서 요청·응답을 확인한다.
 - [Spring 메트릭](http://localhost:18801/actuator/prometheus)에서 수집 가능한 지표를 확인한다.
 
