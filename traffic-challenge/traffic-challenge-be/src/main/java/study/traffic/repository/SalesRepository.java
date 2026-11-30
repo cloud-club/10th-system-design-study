@@ -1,18 +1,12 @@
 package study.traffic.repository;
 
-import lombok.RequiredArgsConstructor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import study.traffic.domain.entity.OrderEntity;
 
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Repository;
+import java.util.UUID;
 
-@Repository
-@RequiredArgsConstructor
-public class SalesRepository {
-    private final JdbcClient db;
-
-    public long totalApprovedAmount() {
-        return db.sql("SELECT COALESCE(SUM(amount), 0) FROM orders WHERE status = 'APPROVED'")
-                .query(Long.class)
-                .single();
-    }
+public interface SalesRepository extends Repository<OrderEntity, UUID> {
+    @Query("select coalesce(sum(o.amount), 0) from OrderEntity o where o.status = APPROVED")
+    long totalApprovedAmount();
 }

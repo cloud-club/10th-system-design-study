@@ -1,77 +1,37 @@
 package study.traffic.repository;
 
-import lombok.RequiredArgsConstructor;
-
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Repository;
-
-import study.traffic.domain.Order;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.domain.Limit;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.transaction.annotation.Transactional;
+import study.traffic.domain.entity.OrderEntity;
 import study.traffic.domain.enums.OrderStatus;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
-@Repository
-@RequiredArgsConstructor
-public class OrderRepository {
-    private final JdbcClient db;
+public interface OrderRepository extends JpaRepository<OrderEntity, UUID> {
+    @Query("""
+            select o.orderId from OrderEntity o
+            where o.status = PENDING and o.nextCheck <= local datetime
+            order by o.nextCheck, o.orderId
+            """)
+    List<UUID> dueForReconciliation(Limit limit);
 
-    public Optional<Order> find(UUID id) {
-        return db.sql("SELECT order_id, status, amount, product_id FROM orders WHERE order_id = ?")
-                .param(id.toString())
-                .query(
-                        (row, n) ->
-                                new Order(
-                                        UUID.fromString(row.getString("order_id")),
-                                        OrderStatus.valueOf(row.getString("status")),
-                                        row.getLong("amount"),
-                                        row.getLong("product_id")))
-                .optional();
-    }
+    @Transactional
+    @Modifying
+    @Query("""
+            update OrderEntity o set o.nextCheck = local datetime + 45 second
+            where o.orderId = :id and o.status = PENDING and o.nextCheck <= local datetime
+            """)
+    int claimPendingOrder(UUID id);
 
-    public boolean insertFromProduct(UUID id, long productId) {
-        return db.sql(
-                                """
-INSERT INTO orders (order_id, product_id, amount, status, next_check)
-SELECT ?, id, price, 'PENDING', UTC_TIMESTAMP(6) + INTERVAL 45 SECOND
-FROM products WHERE id = ?
-""")
-                        .param(id.toString())
-                        .param(productId)
-                        .update()
-                == 1;
-    }
-
-    public List<UUID> dueForReconciliation() {
-        return db.sql(
-                        """
-SELECT order_id FROM orders WHERE status = 'PENDING' AND next_check <= UTC_TIMESTAMP(6)
-ORDER BY next_check, order_id LIMIT 32
-""")
-                .query((row, n) -> UUID.fromString(row.getString("order_id")))
-                .list();
-    }
-
-    public boolean claim(UUID id) {
-        return db.sql(
-                                """
-UPDATE orders SET next_check = UTC_TIMESTAMP(6) + INTERVAL 45 SECOND
-WHERE order_id = ? AND status = 'PENDING' AND next_check <= UTC_TIMESTAMP(6)
-""")
-                        .param(id.toString())
-                        .update()
-                == 1;
-    }
-
-    public void updatePending(UUID id, OrderStatus status) {
-        db.sql(
-                        """
-UPDATE orders SET status = ?, next_check = UTC_TIMESTAMP(6) + INTERVAL 2 SECOND
-WHERE order_id = ? AND status = 'PENDING'
-""")
-                .param(status.name())
-                .param(id.toString())
-                .update();
-    }
+    @Transactional
+    @Modifying
+    @Query("""
+            update OrderEntity o set o.status = :status, o.nextCheck = local datetime + 2 second
+            where o.orderId = :id and o.status = PENDING
+            """)
+    void updatePending(UUID id, OrderStatus status);
 }

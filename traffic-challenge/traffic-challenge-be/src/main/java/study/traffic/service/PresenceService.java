@@ -22,7 +22,7 @@ public class PresenceService {
             throw new BusinessException(BusinessErrorCode.MISSING_PRESENCE_IDS);
         }
         try {
-            sessions.refresh(heartbeat);
+            sessions.refresh(heartbeat.userId().toString(), heartbeat.tabId().toString(), heartbeat.productId());
         } catch (DataIntegrityViolationException ex) {
             throw new BusinessException(BusinessErrorCode.INVALID_PRESENCE_PRODUCT);
         }
