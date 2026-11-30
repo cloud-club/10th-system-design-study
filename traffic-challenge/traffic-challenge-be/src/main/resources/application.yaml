@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: traffic-challenge-be
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/traffic}
+    username: ${SPRING_DATASOURCE_USERNAME:traffic}
+    password: ${SPRING_DATASOURCE_PASSWORD:traffic}
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+
+server:
+  port: 8080
+  tomcat:
+    mbeanregistry:
+      enabled: true
+
+payment:
+  base-url: ${PAYMENT_BASE_URL:http://localhost:8000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: [health, prometheus]
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        http.client.requests: true
+
+springdoc:
+  paths-to-match: /api/**
+  swagger-ui:
+    tags-sorter: alpha

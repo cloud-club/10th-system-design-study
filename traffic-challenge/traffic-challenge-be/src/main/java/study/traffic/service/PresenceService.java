@@ -1,29 +1,30 @@
 package study.traffic.service;
 
+import lombok.RequiredArgsConstructor;
+import study.traffic.exception.BusinessException;
+import study.traffic.exception.enums.BusinessErrorCode;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import study.traffic.model.Heartbeat;
-import study.traffic.model.PresenceCount;
+
+import study.traffic.domain.Heartbeat;
+import study.traffic.domain.PresenceCount;
 import study.traffic.repository.PresenceRepository;
 
 @Service
+@RequiredArgsConstructor
 public class PresenceService {
     private final PresenceRepository sessions;
     private final ProductService products;
 
-    public PresenceService(PresenceRepository sessions, ProductService products) {
-        this.sessions = sessions;
-        this.products = products;
-    }
-
     public void heartbeat(Heartbeat heartbeat) {
         if (heartbeat.userId() == null || heartbeat.tabId() == null) {
-            throw StoreException.badRequest("userId and tabId are required");
+            throw new BusinessException(BusinessErrorCode.MISSING_PRESENCE_IDS);
         }
         try {
             sessions.refresh(heartbeat);
         } catch (DataIntegrityViolationException ex) {
-            throw StoreException.badRequest("Invalid product");
+            throw new BusinessException(BusinessErrorCode.INVALID_PRESENCE_PRODUCT);
         }
     }
 

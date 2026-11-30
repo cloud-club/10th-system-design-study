@@ -1,24 +1,26 @@
 package study.traffic.service;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
+import study.traffic.exception.BusinessException;
+import study.traffic.exception.enums.BusinessErrorCode;
 
 import org.springframework.stereotype.Service;
-import study.traffic.model.Product;
+
+import study.traffic.domain.Product;
 import study.traffic.repository.ProductRepository;
 
+import java.util.List;
+
 @Service
+@RequiredArgsConstructor
 public class ProductService {
     private final ProductRepository products;
-
-    public ProductService(ProductRepository products) {
-        this.products = products;
-    }
 
     public List<Product> findAll() {
         return products.findAll();
     }
 
     public Product findById(long id) {
-        return products.findById(id).orElseThrow(() -> StoreException.notFound("Unknown product"));
+        return products.findById(id).orElseThrow(() -> new BusinessException(BusinessErrorCode.PRODUCT_NOT_FOUND));
     }
 }
