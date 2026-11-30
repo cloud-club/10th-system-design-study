@@ -17,6 +17,16 @@ docker compose ps
 
 MySQL과 결제 원장은 각각 별도 볼륨에 저장한다. 종료할 때는 `docker compose down`을 실행한다. 재시작하면 기존 주문과 승인 내역을 이어서 사용한다.
 
+## 로컬 모니터링
+
+Compose를 실행하면 [Grafana 팀 대시보드](http://localhost:18803/d/challenge-store)와 [Prometheus 수집 상태](http://localhost:18804/targets)가 함께 열린다. 실행 중인 앱에 모니터링만 추가할 때는 `docker compose up -d prometheus grafana`를 사용한다. Grafana는 로컬에서 로그인 없이 조회할 수 있다.
+
+Prometheus는 5초마다 Spring Actuator 지표를 수집한다. API 요청량과 P95는 실제 요청이 들어온 뒤 표시된다. 사전 관찰이 끝나면 Grafana 시간 범위를 관찰 시작·종료 시각으로 고정해 같은 구간을 다시 볼 수 있다. 수집 기록은 Compose 볼륨에 저장한다.
+
+## 백엔드 개발
+
+상점 API는 Java 21과 Spring Boot 4.2.0을 사용한다. IntelliJ에서 `traffic-challenge-be/build.gradle.kts`를 Gradle 프로젝트로 연결하고 Gradle JVM을 JDK 21로 지정한다. 해당 디렉터리에서 `./gradlew clean build`로 테스트와 패키징을 실행한다.
+
 ## 참가팀과 운영진 코드
 
 | 디렉터리 | 역할 |
