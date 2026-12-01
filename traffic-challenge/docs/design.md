@@ -70,3 +70,27 @@
 - **팀별 자원 한도** — 각 팀은 전용 워커에서 시스템 사용분을 제외한 가용 자원을 활용한다. 리허설에서 평소 5분간 기본 앱의 안정성을 확인하고, 폭주 10분간 조회 지연과 자원 사용량을 함께 측정한다.
 - **부하 강도** — 팀당 500 RPS 혼합 부하는 리허설 시작 제안이다. 공식전 강도는 기본 앱의 조회 지연, 부하 발생기의 요청 누락, 팀별 결제 처리량을 측정한 뒤 확정한다.
 - **운영 환경 검증** — 팀당 결제 시작률 1,000건/초를 세 팀에 동시에 제공할 수 있는지 확인한다. 크레딧 50만 원의 적용 범위, 프로젝트의 남은 자원 한도, 실제 과금 시간도 생성 전에 확인한다.
+
+## GameDay 모니터링 구성
+
+### 상점 모니터링
+
+팀 앱에 들어온 상품·주문·통계 요청을 확인한 뒤, 같은 시간대에 Spring과 DB 연결이 막혔는지 살펴보는 화면이다. Spring Actuator의 데이터를 사용한다. HTTP 오류율은 해당 경로의 전체 처리 건수 중 5xx 비율이다. 요청이 있는 구간에서 5xx가 없으면 0%이고, 요청이 없던 구간은 비워둔다. API 및 결제 P95는 HTTP 2xx 응답의 분포를 사용한다.
+
+| 행 | 패널 | 메트릭과 계산 |
+| --- | --- | --- |
+| 상품 조회 | 상품 조회 요청량 | `http_server_requests_seconds_count`의 초당 증가율. 목록과 상세를 각각 표시한다. |
+| 상품 조회 | 상품 조회 5xx Error Rate | 같은 `_count`에서 5xx 요청량을 전체 요청량으로 나눈다. |
+| 상품 조회 | 상품 조회 Latency P95 | `http_server_requests_seconds_bucket`에서 2xx 응답 P95를 계산한다. |
+| 주문·결제 | 주문 접수 요청량 | `http_server_requests_seconds_count`에서 `POST /api/orders`의 초당 증가율을 계산한다. |
+| 주문·결제 | 주문 접수 5xx Error Rate | 같은 `_count`에서 주문 5xx 요청량을 전체 주문 요청량으로 나눈다. |
+| 주문·결제 | 주문 접수 Latency P95 | `http_server_requests_seconds_bucket`에서 주문 API의 2xx 응답 P95를 계산한다. HTTP 200 응답에 `PENDING`이 포함될 수 있다. |
+| 주문·결제 | 외부 결제 호출 Latency P95 | `http_client_requests_seconds_bucket`에서 Spring이 보낸 `POST /payments`의 2xx 응답 P95를 계산한다. |
+| 주문·결제 | 외부 결제 호출 결과별 요청량 | `http_client_requests_seconds_count`의 초당 증가율을 HTTP 상태와 오류 라벨별로 표시한다. 429는 결제 대기열 초과, 504는 결제 처리 기한 초과다. |
+| 주문·결제 | 현재 미처리 주문 수 | `traffic_orders_pending`. Spring이 별도 작업에서 5초마다 MySQL의 PENDING 건수를 확인한다. 같은 DB를 보는 앱 인스턴스의 건수는 최대값으로 표시해 중복 합산을 피한다. |
+| 접속·실시간 통계 | 접속·통계 API 요청량 | `http_server_requests_seconds_count`의 초당 증가율. heartbeat, 전체·상품별 접속 인원과 거래액 API를 경로별로 표시한다. |
+| 접속·실시간 통계 | 접속·통계 API 5xx Error Rate | 같은 `_count`에서 경로별 5xx 요청량을 전체 요청량으로 나눈다. |
+| 접속·실시간 통계 | 접속·통계 API Latency P95 | `http_server_requests_seconds_bucket`에서 경로별 2xx P95를 계산한다. |
+| 병목 진단 | Tomcat 요청 스레드 | `tomcat_threads_busy_threads`, `tomcat_threads_config_max_threads`로 사용 중과 최대치 표시. |
+| 병목 진단 | MySQL 커넥션 풀 | `hikaricp_connections_active`, `hikaricp_connections_pending`, `hikaricp_connections_max`로 사용 중·연결 획득 대기·최대치 표시. |
+| 병목 진단 | Spring 지표 수집 상태 | `up{job="traffic-be"}`에서 수집 성공은 1, 실패는 0이다. |

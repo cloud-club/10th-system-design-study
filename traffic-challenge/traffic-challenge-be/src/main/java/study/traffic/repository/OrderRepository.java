@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.UUID;
 
 public interface OrderRepository extends JpaRepository<OrderEntity, UUID> {
+    long countByStatus(OrderStatus status);
+
     @Query("""
             select o.orderId from OrderEntity o
             where o.status = PENDING and o.nextCheck <= local datetime
