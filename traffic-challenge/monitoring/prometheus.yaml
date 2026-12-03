@@ -7,3 +7,8 @@ scrape_configs:
     metrics_path: /actuator/prometheus
     static_configs:
       - targets: ["be:8080"]
+        labels:
+          team: A
+    # Register each additional team's Spring API with its own team label.
+      # - targets: ["team-b-backend:8080"]
+      #   labels: {team: B}

@@ -459,6 +459,39 @@ header {
   background: #a8d4a8; border-radius: 13%; font: bold 5.2cqw monospace;
 }
 
+.tone9 { --field: #d1e1de; --dye: #375b62; }
+.tone13 { --field: #d4dccf; --dye: #38463d; }
+.tone9 .shape,.tone13 .shape {
+  width: 42%; aspect-ratio: 2.75; border-radius: 2cqw;
+  background: linear-gradient(145deg,#637278,#27333a); transform: rotate(-7deg);
+  box-shadow: 1cqw 1.3cqw #253238;
+}
+.tone9 .shape::after,.tone13 .shape::after {
+  content: ""; position: absolute; inset: 40% 10% 30%;
+  background: repeating-linear-gradient(90deg,#162225 0 15%,#a4b0b5 16% 20%,transparent 20% 27%);
+}
+.tone13 .shape { width: 36%; aspect-ratio: 1.15; transform: rotate(4deg); }
+.tone13 .shape::after { inset: 12% 10%; border-bottom: 1cqw solid #87c4aa; }
+
+.tone10 { --field: #d7e1ee; --dye: #46638a; }
+.tone11 { --field: #e6d8cf; --dye: #856054; }
+.tone12 { --field: #cde1e5; --dye: #587a9b; }
+.tone14 { --field: #d9d3e6; --dye: #635789; }
+:is(.tone10,.tone11,.tone12,.tone14) .shape {
+  width: 49%; aspect-ratio: 1.65; border: 1.5cqw solid #28303a; border-radius: 1.8cqw;
+  background: linear-gradient(145deg,#e8eded 5%,var(--dye) 48%,#30384e 49%,var(--dye) 80%);
+}
+.tone11 .shape { width: 61%; aspect-ratio: 2.35; }
+:is(.tone10,.tone11) .shape::after {
+  content: ""; position: absolute; top: 100%; left: 30%; width: 40%; height: 6cqw;
+  background: #66747f; clip-path: polygon(42% 0,58% 0,62% 72%,100% 84%,100% 100%,0 100%,0 84%,38% 72%);
+}
+:is(.tone12,.tone14) .shape::after {
+  content: ""; position: absolute; top: 100%; left: -12%; width: 124%; height: 3.2cqw;
+  background: linear-gradient(#dbe0e4,#8c979f); border-radius: 0 0 4cqw 4cqw;
+}
+.tone14 .shape { width: 55%; }
+
 .card-info {
   padding: 16px 20px;
   display: flex;
@@ -740,32 +773,21 @@ main {
 
 .page-button:disabled { opacity: .45; cursor: default; }
 
-.payment {
-  max-width: 42rem;
-  margin: 0 auto;
-  padding: clamp(1rem, 3vw, 2rem);
-  border: 1px solid var(--line);
-  border-radius: var(--card-radius);
-  background: var(--surface);
-}
-
-.payment h1,.payment h2 { margin: 0; }
-.payment h1 { color: var(--blue-300); }
-.payment-summary {
-  display: grid;
-  grid-template-columns: minmax(5rem, 30%) 1fr;
-  align-items: center;
-  gap: 1.25rem;
-  margin: 1.5rem 0;
-}
-
-.payment-summary .art { border-radius: var(--button-radius); }
-.payment-summary h2 { font-size: 1.12rem; }
-.payment-amount {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin: 1.5rem 0 .75rem;
-}
-
-.payment-amount strong { font-size: 1.4rem; }
+.payment { max-width: 648px; margin: 0 auto 64px; padding: clamp(32px,5.4vw,60px) clamp(20px,4vw,44px) 40px; border-radius: var(--card-radius); border: 1px solid var(--line); background: var(--surface); text-align: center; }
+.payment-mark { display: grid; place-items: center; width: clamp(78px,10vw,102px); aspect-ratio: 1; margin: 0 auto; border: 8px solid var(--line); border-radius: 50%; color: var(--ink); font-size: 2.5rem; }
+[data-state="PENDING"] .payment-mark { border-right-color: var(--blue-400); transform: rotate(-44deg); animation: payment-turn 1.1s linear infinite; }
+@keyframes payment-turn { to { transform: rotate(316deg); } }
+@media(prefers-reduced-motion:reduce) { [data-state="PENDING"] .payment-mark { animation: none; } }
+[data-state="APPROVED"] .payment-mark { color: var(--blue-300); border-color: var(--blue-500); }
+.payment h1 { margin: 8px 0; font-size: clamp(1.5rem,3vw,2.1rem); line-height: 1.3; letter-spacing: -.045em; }
+.payment-intro,.payment-note { color: var(--soft); }
+.payment-intro { margin: 0; font-size: clamp(.95rem,1.6vw,1.1rem); }
+.payment-lines { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 18px 16px; align-items: baseline; border-top: 1px solid var(--line); margin: 34px 0 42px; padding-top: 16px; }
+.payment-lines dt { text-align: left; color: var(--soft); font-weight: 700; overflow-wrap: anywhere; }
+.payment-lines dt:first-child { color: var(--ink); font-size: 1.16rem; }
+.payment-lines dd { margin: 0; text-align: right; font-weight: 700; }
+.payment-lines .total { font-size: 1.5rem; }
+.payment-status { color: var(--blue-300); }
+[data-state="APPROVED"] .payment-status { color: var(--blue-300); }
+.payment-note { margin: 0; }
+.payment .receipt { overflow-wrap: anywhere; }

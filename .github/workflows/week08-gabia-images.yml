@@ -1,0 +1,55 @@
+name: Publish week08 images to Gabia
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - traffic-challenge-fe
+          - traffic-challenge-be
+          - traffic-challenge-payment
+          - traffic-challenge-load-runner
+    env:
+      REGISTRY: ${{ vars.GABIA_REGISTRY_HOST }}
+      IMAGE_NAME: ${{ matrix.image }}
+      MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+
+      - name: Check registry configuration
+        run: |
+          if [[ -z "$REGISTRY" || "$REGISTRY" == */* ]]; then
+            echo "::error::Set GABIA_REGISTRY_HOST to the registry hostname without https:// or a path."
+            exit 1
+          fi
+
+      - name: Build image
+        run: |
+          context="$IMAGE_NAME"
+          if [[ "$IMAGE_NAME" == traffic-challenge-load-runner ]]; then context=load-runner; fi
+          docker build --platform linux/amd64 --tag "$REGISTRY/$IMAGE_NAME:$MERGE_SHA" "traffic-challenge/$context"
+
+      - name: Log in to Gabia
+        env:
+          REGISTRY_USER: ${{ secrets.GABIA_REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.GABIA_REGISTRY_PASSWORD }}
+        run: |
+          : "${REGISTRY_USER:?Set GABIA_REGISTRY_USERNAME}" "${REGISTRY_PASSWORD:?Set GABIA_REGISTRY_PASSWORD}"
+          printf '%s' "$REGISTRY_PASSWORD" | docker login "$REGISTRY" --username "$REGISTRY_USER" --password-stdin
+
+      - name: Push image
+        run: docker push "$REGISTRY/$IMAGE_NAME:$MERGE_SHA"

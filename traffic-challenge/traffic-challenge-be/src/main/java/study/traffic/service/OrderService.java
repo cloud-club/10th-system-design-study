@@ -1,6 +1,10 @@
 package study.traffic.service;
 
-import lombok.RequiredArgsConstructor;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
+import study.traffic.domain.enums.OrderStatus;
+import java.time.Duration;
+import java.time.ZoneOffset;
 import study.traffic.exception.BusinessException;
 import study.traffic.exception.enums.BusinessErrorCode;
 
@@ -18,11 +22,31 @@ import study.traffic.repository.PendingOrderWriter;
 import java.util.UUID;
 
 @Service
-@RequiredArgsConstructor
 public class OrderService {
     private final OrderRepository orders;
     private final PendingOrderWriter pendingOrders;
     private final PaymentClient payments;
+
+    private final Timer approvalLatency;
+
+    public OrderService(OrderRepository orders, PendingOrderWriter pendingOrders, PaymentClient payments, MeterRegistry registry) {
+        this.orders = orders;
+        this.pendingOrders = pendingOrders;
+        this.payments = payments;
+        this.approvalLatency = Timer.builder("traffic.order.approval")
+                .description("Order receipt to payment ledger approval")
+                .publishPercentileHistogram()
+                .maximumExpectedValue(Duration.ofMinutes(20))
+                .register(registry);
+    }
+
+    private void applyOutcome(UUID id, PaymentClient.Outcome outcome) {
+        int updated = orders.updatePending(id, outcome.status());
+        if (updated == 1 && outcome.status() == OrderStatus.APPROVED && outcome.approvedAt() != null) {
+            orders.receivedAt(id.toString()).ifPresent(received ->
+                    approvalLatency.record(Duration.between(received.toInstant(ZoneOffset.UTC), outcome.approvedAt())));
+        }
+    }
 
     public Order order(UUID id) {
         return orders.findById(id)
@@ -42,7 +66,7 @@ public class OrderService {
             }
             return existing;
         }
-        orders.updatePending(id, payments.submit(pending));
+        applyOutcome(id, payments.submit(pending));
         return order(id);
     }
 
@@ -50,7 +74,7 @@ public class OrderService {
     void recoverPending() {
         for (UUID id : orders.dueForReconciliation(Limit.of(32))) {
             if (orders.claimPendingOrder(id) == 1) {
-                orders.updatePending(id, payments.reconcile(order(id)));
+                applyOutcome(id, payments.reconcile(order(id)));
             }
         }
     }

@@ -3,14 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>팀 상점 비교 · Cloud Club</title>
+  <title>챌린지 운영 · Cloud Club</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./ops.css">
+  <link rel="stylesheet" href="./ops.css?v=3">
+  <script src="./traffic.js?v=4" defer></script>
   <script src="./ops.js" defer></script>
 </head>
-<body>
+<body class="console">
+  <header><div class="ops mast">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>CLOUD CLUB</a>
+    <a class="store-link" href="./">상점 열기 ↗</a>
+  </div></header>
   <main class="ops">
-    <h1>팀 상점 비교</h1>
+    <div class="hero"><h1>트래픽 챌린지 운영</h1><span class="orbit" aria-hidden="true"></span></div>
+    <nav class="ops-tabs" aria-label="운영 화면">
+      <a href="#comparison">팀 상점 비교</a><a href="#traffic">트래픽 실행</a>
+    </nav>
+    <section id="comparison">
     <details><summary>팀별 상점 주소 설정</summary>
       <form id="sources">
         <label>A팀 <input type="url" name="a" placeholder="https://team-a.example.com"></label>
@@ -20,6 +29,25 @@
       </form>
     </details>
     <section id="teams" aria-label="팀별 실시간 현황"></section>
+    </section>
+    <section id="traffic" hidden>
+      <div class="run-grid">
+        <article><h2>시나리오 실행</h2>
+          <fieldset><legend>대상 팀</legend><div id="targets"></div></fieldset>
+          <label for="script">k6 스크립트</label><select id="script"></select>
+          <section id="script-preview" aria-label="선택한 시나리오 설명" hidden>
+            <h3 id="scenario-title"></h3>
+            <p id="scenario-description" aria-live="polite"></p>
+            <details><summary>스크립트 원문 보기</summary>
+              <pre tabindex="0"><code id="scenario-source"></code></pre>
+            </details>
+          </section>
+          <div class="actions"><button id="start" disabled><span aria-hidden="true">▶</span> 선택 팀 시작</button><button id="stop" disabled>중지</button></div>
+          <small id="notice" role="status"></small>
+        </article>
+        <article><h2>팀별 실행 상태</h2><div id="run-state"></div></article>
+      </div>
+    </section>
   </main>
   <template id="team">
     <article><h2></h2><p>누적 승인 거래액</p><strong>—</strong><small></small></article>

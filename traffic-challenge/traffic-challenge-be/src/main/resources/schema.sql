@@ -30,3 +30,9 @@ CREATE TABLE IF NOT EXISTS orders (
     INDEX idx_orders_pending (status, next_check),
     FOREIGN KEY (product_id) REFERENCES products(id)
 );
+
+CREATE TABLE IF NOT EXISTS order_receipts (
+    order_id CHAR(36) PRIMARY KEY,
+    received_at DATETIME(6) NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE
+);

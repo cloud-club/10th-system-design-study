@@ -2,7 +2,7 @@
   "uid": "challenge-store",
   "title": "상점 모니터링",
   "schemaVersion": 39,
-  "version": 11,
+  "version": 12,
   "timezone": "browser",
   "refresh": "5s",
   "time": {
@@ -26,13 +26,137 @@
       }
     },
     {
+      "id": 21,
+      "type": "row",
+      "title": "팀별 부하와 승인 결과",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 22,
+      "title": "k6 목표·실제 방문률",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "팀당 초당 방문 시작 횟수입니다. 실제 방문률은 최근 구간의 평균입니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: 방문/s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(k6_store_visits_target_per_second{team=\"$team\"})",
+          "legendFormat": "목표",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(k6_store_visits_started_total{team=\"$team\"}[$__rate_interval]))",
+          "legendFormat": "실제",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "k6 누락 방문 수",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "현재 실행에서 k6가 시작하지 못한 방문의 누적 수입니다. 실행 중 누락이 없으면 0입니다.",
+      "gridPos": {
+        "x": 8,
+        "y": 5,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(max by (run) (k6_dropped_iterations_total{team=\"$team\"}) or on (run) (0 * max by (run) (k6_store_visits_target_per_second{team=\"$team\"})))",
+          "legendFormat": "누락",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "주문 접수 → 결제 승인 P95",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "신규 주문 접수 시각부터 결제 원장의 승인 시각까지입니다. 승인된 주문을 처음 반영할 때 한 번 기록하며 표본이 없으면 비워 둡니다.",
+      "gridPos": {
+        "x": 16,
+        "y": 5,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(traffic_order_approval_seconds_bucket{job=\"traffic-be\",team=\"$team\"}[$__rate_interval])))",
+          "legendFormat": "승인 소요 시간",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        }
+      ]
+    },
+    {
       "id": 11,
       "title": "상품 조회",
       "type": "row",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 13,
         "w": 24,
         "h": 1
       },
@@ -48,7 +172,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 5,
+        "y": 14,
         "w": 8,
         "h": 8
       },
@@ -62,7 +186,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",method=\"GET\",uri=~\"/api/products(/\\\\{id\\\\})?\"}[$__rate_interval])\n)",
+          "expr": "sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",team=\"$team\",method=\"GET\",uri=~\"/api/products(/\\\\{id\\\\})?\"}[$__rate_interval])\n)",
           "legendFormat": "{{uri}}",
           "datasource": {
             "type": "prometheus",
@@ -81,7 +205,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 5,
+        "y": 14,
         "w": 8,
         "h": 8
       },
@@ -95,7 +219,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (\nsum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",method=\"GET\",uri=~\"/api/products(/\\\\{id\\\\})?\",status=~\"5..\"}[$__rate_interval])\n)\n  or 0 * sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",method=\"GET\",uri=~\"/api/products(/\\\\{id\\\\})?\"}[$__rate_interval])\n)\n) / (sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",method=\"GET\",uri=~\"/api/products(/\\\\{id\\\\})?\"}[$__rate_interval])\n) > 0)",
+          "expr": "100 * (\nsum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",team=\"$team\",method=\"GET\",uri=~\"/api/products(/\\\\{id\\\\})?\",status=~\"5..\"}[$__rate_interval])\n)\n  or 0 * sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",team=\"$team\",method=\"GET\",uri=~\"/api/products(/\\\\{id\\\\})?\"}[$__rate_interval])\n)\n) / (sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",team=\"$team\",method=\"GET\",uri=~\"/api/products(/\\\\{id\\\\})?\"}[$__rate_interval])\n) > 0)",
           "legendFormat": "{{uri}}",
           "datasource": {
             "type": "prometheus",
@@ -115,7 +239,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 5,
+        "y": 14,
         "w": 8,
         "h": 8
       },
@@ -129,7 +253,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95,\n  sum by (le, method, uri) (\n    rate(http_server_requests_seconds_bucket{job=\"traffic-be\",method=\"GET\",uri=~\"/api/products(/\\\\{id\\\\})?\",status=~\"2..\"}[$__rate_interval])\n  )\n)",
+          "expr": "histogram_quantile(0.95,\n  sum by (le, method, uri) (\n    rate(http_server_requests_seconds_bucket{job=\"traffic-be\",team=\"$team\",method=\"GET\",uri=~\"/api/products(/\\\\{id\\\\})?\",status=~\"2..\"}[$__rate_interval])\n  )\n)",
           "legendFormat": "{{uri}}",
           "datasource": {
             "type": "prometheus",
@@ -146,7 +270,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 13,
+        "y": 22,
         "w": 24,
         "h": 1
       },
@@ -162,7 +286,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 14,
+        "y": 23,
         "w": 8,
         "h": 8
       },
@@ -176,7 +300,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",method=\"POST\",uri=\"/api/orders\"}[$__rate_interval])\n)",
+          "expr": "sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",team=\"$team\",method=\"POST\",uri=\"/api/orders\"}[$__rate_interval])\n)",
           "legendFormat": "{{method}} {{uri}}",
           "datasource": {
             "type": "prometheus",
@@ -195,7 +319,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 14,
+        "y": 23,
         "w": 8,
         "h": 8
       },
@@ -209,7 +333,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (\nsum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",method=\"POST\",uri=\"/api/orders\",status=~\"5..\"}[$__rate_interval])\n)\n  or 0 * sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",method=\"POST\",uri=\"/api/orders\"}[$__rate_interval])\n)\n) / (sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",method=\"POST\",uri=\"/api/orders\"}[$__rate_interval])\n) > 0)",
+          "expr": "100 * (\nsum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",team=\"$team\",method=\"POST\",uri=\"/api/orders\",status=~\"5..\"}[$__rate_interval])\n)\n  or 0 * sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",team=\"$team\",method=\"POST\",uri=\"/api/orders\"}[$__rate_interval])\n)\n) / (sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",team=\"$team\",method=\"POST\",uri=\"/api/orders\"}[$__rate_interval])\n) > 0)",
           "legendFormat": "{{method}} {{uri}}",
           "datasource": {
             "type": "prometheus",
@@ -229,7 +353,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 14,
+        "y": 23,
         "w": 8,
         "h": 8
       },
@@ -243,7 +367,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95,\n  sum by (le, method, uri) (\n    rate(http_server_requests_seconds_bucket{job=\"traffic-be\",method=\"POST\",uri=\"/api/orders\",status=~\"2..\"}[$__rate_interval])\n  )\n)",
+          "expr": "histogram_quantile(0.95,\n  sum by (le, method, uri) (\n    rate(http_server_requests_seconds_bucket{job=\"traffic-be\",team=\"$team\",method=\"POST\",uri=\"/api/orders\",status=~\"2..\"}[$__rate_interval])\n  )\n)",
           "legendFormat": "{{method}} {{uri}}",
           "datasource": {
             "type": "prometheus",
@@ -263,7 +387,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 31,
         "w": 8,
         "h": 7
       },
@@ -277,7 +401,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95,\n  sum by (le, method, uri) (\n    rate(http_client_requests_seconds_bucket{job=\"traffic-be\",method=\"POST\",uri=\"/payments\",status=~\"2..\"}[$__rate_interval])\n  )\n)",
+          "expr": "histogram_quantile(0.95,\n  sum by (le, method, uri) (\n    rate(http_client_requests_seconds_bucket{job=\"traffic-be\",team=\"$team\",method=\"POST\",uri=\"/payments\",status=~\"2..\"}[$__rate_interval])\n  )\n)",
           "legendFormat": "{{method}} {{uri}}",
           "datasource": {
             "type": "prometheus",
@@ -298,7 +422,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 22,
+        "y": 31,
         "w": 8,
         "h": 7
       },
@@ -312,7 +436,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (status, error) (\n  rate(http_client_requests_seconds_count{job=\"traffic-be\",method=\"POST\",uri=\"/payments\"}[$__rate_interval])\n)",
+          "expr": "sum by (status, error) (\n  rate(http_client_requests_seconds_count{job=\"traffic-be\",team=\"$team\",method=\"POST\",uri=\"/payments\"}[$__rate_interval])\n)",
           "legendFormat": "{{status}} {{error}}",
           "datasource": {
             "type": "prometheus",
@@ -332,7 +456,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 22,
+        "y": 31,
         "w": 8,
         "h": 7
       },
@@ -346,7 +470,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(traffic_orders_pending{job=\"traffic-be\"})",
+          "expr": "max(traffic_orders_pending{job=\"traffic-be\",team=\"$team\"})",
           "legendFormat": "PENDING",
           "datasource": {
             "type": "prometheus",
@@ -362,7 +486,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 29,
+        "y": 38,
         "w": 24,
         "h": 1
       },
@@ -379,7 +503,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 30,
+        "y": 39,
         "w": 8,
         "h": 8
       },
@@ -393,7 +517,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",uri=~\"/api/(presence(/heartbeat)?|products/\\\\{id\\\\}/presence|statistics/sales)\"}[$__rate_interval])\n)",
+          "expr": "sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",team=\"$team\",uri=~\"/api/(presence(/heartbeat)?|products/\\\\{id\\\\}/presence|statistics/sales)\"}[$__rate_interval])\n)",
           "legendFormat": "{{method}} {{uri}}",
           "datasource": {
             "type": "prometheus",
@@ -413,7 +537,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 30,
+        "y": 39,
         "w": 8,
         "h": 8
       },
@@ -427,7 +551,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (\nsum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",uri=~\"/api/(presence(/heartbeat)?|products/\\\\{id\\\\}/presence|statistics/sales)\",status=~\"5..\"}[$__rate_interval])\n)\n  or 0 * sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",uri=~\"/api/(presence(/heartbeat)?|products/\\\\{id\\\\}/presence|statistics/sales)\"}[$__rate_interval])\n)\n) / (sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",uri=~\"/api/(presence(/heartbeat)?|products/\\\\{id\\\\}/presence|statistics/sales)\"}[$__rate_interval])\n) > 0)",
+          "expr": "100 * (\nsum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",team=\"$team\",uri=~\"/api/(presence(/heartbeat)?|products/\\\\{id\\\\}/presence|statistics/sales)\",status=~\"5..\"}[$__rate_interval])\n)\n  or 0 * sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",team=\"$team\",uri=~\"/api/(presence(/heartbeat)?|products/\\\\{id\\\\}/presence|statistics/sales)\"}[$__rate_interval])\n)\n) / (sum by (method, uri) (\n  rate(http_server_requests_seconds_count{job=\"traffic-be\",team=\"$team\",uri=~\"/api/(presence(/heartbeat)?|products/\\\\{id\\\\}/presence|statistics/sales)\"}[$__rate_interval])\n) > 0)",
           "legendFormat": "{{method}} {{uri}}",
           "datasource": {
             "type": "prometheus",
@@ -447,7 +571,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 30,
+        "y": 39,
         "w": 8,
         "h": 8
       },
@@ -461,7 +585,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95,\nsum by (le, method, uri) (\n  rate(http_server_requests_seconds_bucket{job=\"traffic-be\",uri=~\"/api/(presence(/heartbeat)?|products/\\\\{id\\\\}/presence|statistics/sales)\",status=~\"2..\"}[$__rate_interval])\n)\n)",
+          "expr": "histogram_quantile(0.95,\nsum by (le, method, uri) (\n  rate(http_server_requests_seconds_bucket{job=\"traffic-be\",team=\"$team\",uri=~\"/api/(presence(/heartbeat)?|products/\\\\{id\\\\}/presence|statistics/sales)\",status=~\"2..\"}[$__rate_interval])\n)\n)",
           "legendFormat": "{{method}} {{uri}}",
           "datasource": {
             "type": "prometheus",
@@ -477,7 +601,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 38,
+        "y": 47,
         "w": 24,
         "h": 1
       },
@@ -493,7 +617,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 39,
+        "y": 48,
         "w": 8,
         "h": 8
       },
@@ -507,7 +631,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "tomcat_threads_busy_threads{job=\"traffic-be\"}",
+          "expr": "tomcat_threads_busy_threads{job=\"traffic-be\",team=\"$team\"}",
           "legendFormat": "사용 중",
           "datasource": {
             "type": "prometheus",
@@ -516,7 +640,7 @@
         },
         {
           "refId": "B",
-          "expr": "tomcat_threads_config_max_threads{job=\"traffic-be\"}",
+          "expr": "tomcat_threads_config_max_threads{job=\"traffic-be\",team=\"$team\"}",
           "legendFormat": "최대",
           "datasource": {
             "type": "prometheus",
@@ -535,7 +659,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 39,
+        "y": 48,
         "w": 8,
         "h": 8
       },
@@ -549,7 +673,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "hikaricp_connections_active{job=\"traffic-be\"}",
+          "expr": "hikaricp_connections_active{job=\"traffic-be\",team=\"$team\"}",
           "legendFormat": "사용 중",
           "datasource": {
             "type": "prometheus",
@@ -558,7 +682,7 @@
         },
         {
           "refId": "B",
-          "expr": "hikaricp_connections_pending{job=\"traffic-be\"}",
+          "expr": "hikaricp_connections_pending{job=\"traffic-be\",team=\"$team\"}",
           "legendFormat": "대기 중",
           "datasource": {
             "type": "prometheus",
@@ -567,7 +691,7 @@
         },
         {
           "refId": "C",
-          "expr": "hikaricp_connections_max{job=\"traffic-be\"}",
+          "expr": "hikaricp_connections_max{job=\"traffic-be\",team=\"$team\"}",
           "legendFormat": "최대",
           "datasource": {
             "type": "prometheus",
@@ -586,7 +710,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 39,
+        "y": 48,
         "w": 8,
         "h": 8
       },
@@ -600,7 +724,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "up{job=\"traffic-be\"}",
+          "expr": "up{job=\"traffic-be\",team=\"$team\"}",
           "legendFormat": "{{instance}}",
           "datasource": {
             "type": "prometheus",
@@ -609,5 +733,30 @@
         }
       ]
     }
-  ]
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "team",
+        "label": "팀",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "challenge-prom"
+        },
+        "query": {
+          "query": "label_values(up{job=\"traffic-be\"}, team)",
+          "refId": "team-list"
+        },
+        "refresh": 1,
+        "current": {
+          "text": "A",
+          "value": "A"
+        },
+        "multi": false,
+        "includeAll": false,
+        "options": []
+      }
+    ]
+  }
 }

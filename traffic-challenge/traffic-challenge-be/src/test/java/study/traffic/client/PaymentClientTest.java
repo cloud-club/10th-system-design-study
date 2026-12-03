@@ -31,7 +31,9 @@ class PaymentClientTest {
                         {"paymentId":"%s","amount":89000}
                         """.formatted(order.orderId())))
                 .andRespond(withSuccess(result(89000), MediaType.APPLICATION_JSON));
-        assertEquals(OrderStatus.APPROVED, payments.reconcile(order));
+        var outcome = payments.reconcile(order);
+        assertEquals(OrderStatus.APPROVED, outcome.status());
+        assertEquals(java.time.Instant.parse("2026-12-01T00:00:00Z"), outcome.approvedAt());
         server.verify();
     }
 
@@ -39,7 +41,7 @@ class PaymentClientTest {
     void mismatchedAmountLeavesOrderPending() {
         server.expect(requestTo("/payments/" + order.orderId()))
                 .andRespond(withSuccess(result(1), MediaType.APPLICATION_JSON));
-        assertEquals(OrderStatus.PENDING, payments.reconcile(order));
+        assertEquals(OrderStatus.PENDING, payments.reconcile(order).status());
         server.verify();
     }
 
