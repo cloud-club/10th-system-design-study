@@ -19,15 +19,16 @@ import java.util.function.Supplier;
 public class PaymentClient {
     private record Charge(UUID paymentId, long amount) {}
 
-    private record Result(UUID paymentId, OrderStatus status, Long amount) {}
+    private record Result(UUID paymentId, OrderStatus status, Long amount, java.time.Instant approvedAt) {}
+    public record Outcome(OrderStatus status, java.time.Instant approvedAt) {}
 
     private final RestClient http;
 
-    public OrderStatus submit(Order order) {
+    public Outcome submit(Order order) {
         return confirmedStatus(order, () -> charge(order));
     }
 
-    public OrderStatus reconcile(Order order) {
+    public Outcome reconcile(Order order) {
         return confirmedStatus(order, () -> findOrSubmit(order));
     }
 
@@ -48,7 +49,7 @@ public class PaymentClient {
                 .body(Result.class);
     }
 
-    private OrderStatus confirmedStatus(Order order, Supplier<Result> request) {
+    private Outcome confirmedStatus(Order order, Supplier<Result> request) {
         try {
             var result = request.get();
             if (result != null
@@ -56,12 +57,12 @@ public class PaymentClient {
                     && result.amount() != null
                     && result.amount() == order.amount()
                     && result.status() != null) {
-                return result.status();
+                return new Outcome(result.status(), result.approvedAt());
             }
             log.warn("Payment response did not match order {}", order.orderId());
         } catch (RestClientException uncertain) {
             log.debug("Payment result pending for {}", order.orderId(), uncertain);
         }
-        return OrderStatus.PENDING;
+        return new Outcome(OrderStatus.PENDING, null);
     }
 }

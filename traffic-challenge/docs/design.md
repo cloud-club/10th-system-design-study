@@ -57,6 +57,33 @@
 
 워커는 총 5대이며 k6 VM을 포함한 전체 서버는 6대다. 워커당 루트 디스크는 50GB로 시작하고 노드 그룹 오토스케일링은 끈다. 팀은 할당량 안에서 앱의 Pod 수를 조정할 수 있다. 팀별 MySQL 데이터는 별도 영속 볼륨을 사용할 계획이다. 용량과 StorageClass는 배포 전에 확인한다.
 
+### 워커 5대 리허설과 팀별 배포 메모
+
+아래는 리허설 전에 구현하고 확인할 작업이다.
+
+- 첫 배포는 기존 A팀 Terraform 모듈을 A·B·C에 적용해 세 팀의 FE·BE를 같은 커밋 SHA로 띄운다. 운영진 화면에서 독립 VM의 k6 실행기로 연결되는 경로와 Prometheus의 팀별 BE 수집 대상을 설정한다.
+- 팀별 통합 브랜치 `week08/team-a`, `week08/team-b`, `week08/team-c`를 둔다. 각 브랜치로 PR을 머지하면 공통 워크플로가 변경된 FE·BE를 테스트하고 SHA 태그로 이미지를 게시한다. 해당 팀의 배포 계정으로 롤링 배포 후 완료 여부를 확인한다. 공통 기준 버전과 팀별 결제 서버는 운영진이 관리한다.
+- 검증할 때는 A팀 BE만 한 번 변경한다. A팀 BE의 SHA만 바뀌고 B·C팀과 결제 서버의 SHA는 유지되는지, k6와 Grafana에서 세 팀을 각각 식별할 수 있는지 확인한다.
+- 팀원은 개인 인증으로 Kubernetes API에 접속한다. 운영진이 팀별 네임스페이스에 RoleBinding을 설정해 자체 워크로드·로그 조회와 개선 시간 중 HPA 설정을 허용한다. CPU 사용률 기반 HPA는 리허설에서 리소스 메트릭 API와 컨테이너 CPU requests를 확인한다.
+- 공식 테스트 시작 전 참가자 권한을 읽기 전용으로 전환하고 팀 CI/CD의 변경 경로도 잠근다. 사전 설정한 HPA와 Deployment 컨트롤러의 자동 복구는 계속 동작하는지 검증한다.
+- 팀당 전용 워커 한 대에서는 Pod 장애 복구와 수평 확장을 평가한다. 워커 장애까지 평가하려면 팀 앱의 복제본을 여러 워커에 분산할 수 있도록 배치 정책과 팀별 자원 한도를 별도로 설계해야 한다.
+
+### 네임스페이스별 권한 부여 메모
+
+| 팀 | 참가자와 팀 CI/CD의 권한 범위 |
+| --- | --- |
+| A팀 | `team-a` |
+| B팀 | `team-b` |
+| C팀 | `team-c` |
+
+운영진은 각 네임스페이스에 참가자용과 CI/CD용 RoleBinding을 따로 만든다. 참가자는 개인 인증을 사용하고, 팀 CI/CD는 전용 배포 계정을 사용한다. 개선 시간에는 참가자가 자기 팀 Pod·로그·이벤트를 조회하고 HPA를 설정할 수 있게 한다. CI/CD 계정에는 자기 팀 FE·BE Deployment의 이미지 갱신과 롤아웃 확인 권한을 준다. 팀별 결제 네임스페이스와 공용 운영 자원은 운영진이 관리한다.
+
+리허설에서 A팀 참가자 자격으로 아래 결과를 확인하고 B·C팀도 같은 방식으로 검증한다.
+
+- `kubectl auth can-i get pods --subresource=log -n team-a` → `yes`
+- `kubectl auth can-i create horizontalpodautoscalers.autoscaling -n team-a` → 개선 시간에는 `yes`, 공식 테스트 중에는 `no`
+- `kubectl auth can-i get pods -n team-b` 및 `kubectl auth can-i get pods -n team-a-payment` → 모두 `no`
+
 ## 참가팀 사전 안내
 
 개선 작업 전에 세 팀에 같은 공식 테스트 조건을 공개한다. 평소 5분 → 폭주 10분 → 평소 5분의 구간별 요청량과 접속자 수, 인기 상품 ID와 상세 조회 집중 비율, 채점 기준을 안내한다. 부하 수치에는 리허설에서 확정한 값을 사용한다.
@@ -70,3 +97,27 @@
 - **팀별 자원 한도** — 각 팀은 전용 워커에서 시스템 사용분을 제외한 가용 자원을 활용한다. 리허설에서 평소 5분간 기본 앱의 안정성을 확인하고, 폭주 10분간 조회 지연과 자원 사용량을 함께 측정한다.
 - **부하 강도** — 팀당 500 RPS 혼합 부하는 리허설 시작 제안이다. 공식전 강도는 기본 앱의 조회 지연, 부하 발생기의 요청 누락, 팀별 결제 처리량을 측정한 뒤 확정한다.
 - **운영 환경 검증** — 팀당 결제 시작률 1,000건/초를 세 팀에 동시에 제공할 수 있는지 확인한다. 크레딧 50만 원의 적용 범위, 프로젝트의 남은 자원 한도, 실제 과금 시간도 생성 전에 확인한다.
+
+## GameDay 모니터링 구성
+
+### 상점 모니터링
+
+팀 앱에 들어온 상품·주문·통계 요청을 확인한 뒤, 같은 시간대에 Spring과 DB 연결이 막혔는지 살펴보는 화면이다. Spring Actuator의 데이터를 사용한다. HTTP 오류율은 해당 경로의 전체 처리 건수 중 5xx 비율이다. 요청이 있는 구간에서 5xx가 없으면 0%이고, 요청이 없던 구간은 비워둔다. API 및 결제 P95는 HTTP 2xx 응답의 분포를 사용한다.
+
+| 행 | 패널 | 메트릭과 계산 |
+| --- | --- | --- |
+| 상품 조회 | 상품 조회 요청량 | `http_server_requests_seconds_count`의 초당 증가율. 목록과 상세를 각각 표시한다. |
+| 상품 조회 | 상품 조회 5xx Error Rate | 같은 `_count`에서 5xx 요청량을 전체 요청량으로 나눈다. |
+| 상품 조회 | 상품 조회 Latency P95 | `http_server_requests_seconds_bucket`에서 2xx 응답 P95를 계산한다. |
+| 주문·결제 | 주문 접수 요청량 | `http_server_requests_seconds_count`에서 `POST /api/orders`의 초당 증가율을 계산한다. |
+| 주문·결제 | 주문 접수 5xx Error Rate | 같은 `_count`에서 주문 5xx 요청량을 전체 주문 요청량으로 나눈다. |
+| 주문·결제 | 주문 접수 Latency P95 | `http_server_requests_seconds_bucket`에서 주문 API의 2xx 응답 P95를 계산한다. HTTP 200 응답에 `PENDING`이 포함될 수 있다. |
+| 주문·결제 | 외부 결제 호출 Latency P95 | `http_client_requests_seconds_bucket`에서 Spring이 보낸 `POST /payments`의 2xx 응답 P95를 계산한다. |
+| 주문·결제 | 외부 결제 호출 결과별 요청량 | `http_client_requests_seconds_count`의 초당 증가율을 HTTP 상태와 오류 라벨별로 표시한다. 429는 결제 대기열 초과, 504는 결제 처리 기한 초과다. |
+| 주문·결제 | 현재 미처리 주문 수 | `traffic_orders_pending`. Spring이 별도 작업에서 5초마다 MySQL의 PENDING 건수를 확인한다. 같은 DB를 보는 앱 인스턴스의 건수는 최대값으로 표시해 중복 합산을 피한다. |
+| 접속·실시간 통계 | 접속·통계 API 요청량 | `http_server_requests_seconds_count`의 초당 증가율. heartbeat, 전체·상품별 접속 인원과 거래액 API를 경로별로 표시한다. |
+| 접속·실시간 통계 | 접속·통계 API 5xx Error Rate | 같은 `_count`에서 경로별 5xx 요청량을 전체 요청량으로 나눈다. |
+| 접속·실시간 통계 | 접속·통계 API Latency P95 | `http_server_requests_seconds_bucket`에서 경로별 2xx P95를 계산한다. |
+| 병목 진단 | Tomcat 요청 스레드 | `tomcat_threads_busy_threads`, `tomcat_threads_config_max_threads`로 사용 중과 최대치 표시. |
+| 병목 진단 | MySQL 커넥션 풀 | `hikaricp_connections_active`, `hikaricp_connections_pending`, `hikaricp_connections_max`로 사용 중·연결 획득 대기·최대치 표시. |
+| 병목 진단 | Spring 지표 수집 상태 | `up{job="traffic-be"}`에서 수집 성공은 1, 실패는 0이다. |

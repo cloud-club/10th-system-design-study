@@ -1,0 +1,94 @@
+name: Week08 team rollout
+on:
+  push:
+    branches: [week08/team-a, week08/team-b, week08/team-c]
+    paths:
+      - 'traffic-challenge/traffic-challenge-fe/**'
+      - 'traffic-challenge/traffic-challenge-be/**'
+      - '.github/workflows/week08-team-rollout.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-rollout-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: contains(fromJSON('["refs/heads/week08/team-a","refs/heads/week08/team-b","refs/heads/week08/team-c"]'), github.ref)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Check storefront scripts and run Spring tests
+        run: |
+          for script in traffic-challenge/traffic-challenge-fe/*.js; do node --check "$script"; done
+          cd traffic-challenge/traffic-challenge-be
+          ./gradlew --no-daemon test
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    outputs:
+      fe: ${{ steps.images.outputs.fe }}
+      be: ${{ steps.images.outputs.be }}
+    env:
+      REGISTRY: ${{ vars.GABIA_REGISTRY_HOST }}
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build both images before publishing
+        run: |
+          for app in fe be; do
+            image="$REGISTRY/traffic-challenge-${BRANCH#week08/}-$app:$GITHUB_SHA"
+            docker build --platform linux/amd64 -t "$image" "traffic-challenge/traffic-challenge-$app"
+          done
+      - name: Authenticate to registry
+        env:
+          REGISTRY_USER: ${{ secrets.GABIA_REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.GABIA_REGISTRY_PASSWORD }}
+        run: printf '%s' "$REGISTRY_PASSWORD" | docker login "$REGISTRY" -u "$REGISTRY_USER" --password-stdin
+      - name: Publish immutable deployment references
+        id: images
+        run: |
+          for app in fe be; do
+            image="$REGISTRY/traffic-challenge-${BRANCH#week08/}-$app:$GITHUB_SHA"
+            docker push "$image"
+            echo "$app=$(docker inspect --format '{{index .RepoDigests 0}}' "$image")" >> "$GITHUB_OUTPUT"
+          done
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'week08/team-a' && 'team-a' || github.ref_name == 'week08/team-b' && 'team-b' || 'team-c' }}
+    env:
+      KUBE_CONFIG: ${{ secrets.TEAM_KUBECONFIG }}
+      FE_IMAGE: ${{ needs.publish.outputs.fe }}
+      BE_IMAGE: ${{ needs.publish.outputs.be }}
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - uses: azure/setup-kubectl@v4
+        with:
+          version: v1.33.4
+      - name: Deploy and verify team storefront
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          export KUBECONFIG="$RUNNER_TEMP/team-kubeconfig"
+          trap 'rm -f "$KUBECONFIG"' EXIT
+          printf '%s' "${KUBE_CONFIG:?Set TEAM_KUBECONFIG in the team environment}" > "$KUBECONFIG"
+          ns="${BRANCH#week08/}"
+          kubectl -n "$ns" set image deployment/be "be=$BE_IMAGE"
+          kubectl -n "$ns" rollout status deployment/be --timeout=5m
+          kubectl -n "$ns" set image deployment/fe "fe=$FE_IMAGE"
+          kubectl -n "$ns" rollout status deployment/fe --timeout=5m

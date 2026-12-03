@@ -9,8 +9,8 @@ let generation = 0;
 let productId = null;
 let checkout = false;
 let catalogPage = 1;
-const pageSize = 6;
-const featuredIds = [1, 7, 2, 8, 3, 9];
+const pageSize = 9;
+const featuredIds = [1, 11, 7, 13, 9, 15];
 const spectator = new URLSearchParams(location.search).get('spectator') === '1';
 
 function uuid() {
@@ -205,22 +205,29 @@ function drawOrder(product) {
   const area = document.querySelector('#order');
   if (!area || product.id !== productId) return;
   const record = recordFor(product.id);
-  document.querySelector('.payment-amount strong').textContent = money(record?.amount ?? product.price);
+  const state = record?.status ?? 'READY';
+  const messages = {
+    READY: ['주문 결제', '상품과 결제 금액을 확인해 주세요.', '결제 전'],
+    PENDING: ['결제 진행 중입니다', '외부 결제 시스템에서 요청을 처리하고 있습니다.', '처리 중'],
+    APPROVED: ['결제가 완료되었습니다', '주문하신 상품의 결제가 승인되었습니다.', '승인 완료'],
+    FAILED: ['결제에 실패했습니다', '이 주문의 결제가 승인되지 않았습니다.', '실패']
+  };
+  const [title, description, status] = messages[state];
+  area.dataset.state = state;
+  const mark = element('span', 'payment-mark', {READY: '₩', APPROVED: '✓', FAILED: '!'}[state]);
+  mark.setAttribute('aria-hidden', 'true');
+  const summary = element('dl', 'payment-lines');
+  summary.append(element('dt', '', product.name), element('dd', 'total', money(record?.amount ?? product.price)),
+    element('dt', '', '결제 상태'), element('dd', 'payment-status', status));
+  area.replaceChildren(mark, element('h1', '', title), element('p', 'payment-intro', description), summary);
   if (!record) {
-    area.replaceChildren(button(money(product.price) + ' 결제하기', 'primary', () => buy(product)));
-    return;
-  }
-  const approved = record.status === 'APPROVED';
-  const pending = record.status === 'PENDING';
-  const title = approved ? '결제 완료' : pending ? '결제 확인 중' : '결제 실패';
-  const detail = approved ? money(record.amount) + ' 결제가 승인되었습니다.'
-    : pending ? '외부 결제 서버에서 승인 결과를 확인하고 있습니다.' : '이 주문의 결제가 승인되지 않았습니다.';
-  area.replaceChildren(element('h2', '', title), element('p', '', detail),
-    element('p', 'receipt', '주문번호 ' + record.orderId));
-  if (!pending) {
+    area.append(button(money(product.price) + ' 결제하기', 'primary', () => buy(product)));
+  } else if (state === 'PENDING') {
+    area.append(element('p', 'payment-note', '결제가 완료되면 결과를 안내합니다.'));
+  } else {
     const back = element('a', 'secondary', '상품 목록으로');
     back.href = '#/?page=' + catalogPage;
-    area.append(back);
+    area.append(element('p', 'receipt', '주문번호 ' + record.orderId), back);
   }
 }
 
@@ -281,17 +288,11 @@ function payment(product) {
   const back = element('a', 'back', '← 상품 상세');
   back.href = '#/products/' + product.id;
   const section = element('section', 'payment');
-  const summary = element('div', 'payment-summary');
-  const details = element('div');
-  details.append(element('h2', '', product.name), productPrices(product), element('small', 'muted', '수량 1개'));
-  summary.append(artwork(product.id), details);
-  const amount = element('div', 'payment-amount');
   const record = recordFor(product.id);
-  amount.append(element('span', '', '결제 금액'), element('strong', '', money(record?.amount ?? product.price)));
-  const order = element('div', 'order');
+  const order = element('div');
   order.id = 'order';
   order.setAttribute('aria-live', 'polite');
-  section.append(element('h1', '', '주문 결제'), summary, amount, order);
+  section.append(order);
   view.replaceChildren(back, section);
   drawOrder(product);
   if (record) reconcile(record);

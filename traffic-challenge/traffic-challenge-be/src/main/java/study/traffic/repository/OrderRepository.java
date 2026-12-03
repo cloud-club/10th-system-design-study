@@ -12,6 +12,11 @@ import java.util.List;
 import java.util.UUID;
 
 public interface OrderRepository extends JpaRepository<OrderEntity, UUID> {
+    @Query(value = "select received_at from order_receipts where order_id = :id", nativeQuery = true)
+    java.util.Optional<java.time.LocalDateTime> receivedAt(String id);
+
+    long countByStatus(OrderStatus status);
+
     @Query("""
             select o.orderId from OrderEntity o
             where o.status = PENDING and o.nextCheck <= local datetime
@@ -33,5 +38,5 @@ public interface OrderRepository extends JpaRepository<OrderEntity, UUID> {
             update OrderEntity o set o.status = :status, o.nextCheck = local datetime + 2 second
             where o.orderId = :id and o.status = PENDING
             """)
-    void updatePending(UUID id, OrderStatus status);
+    int updatePending(UUID id, OrderStatus status);
 }

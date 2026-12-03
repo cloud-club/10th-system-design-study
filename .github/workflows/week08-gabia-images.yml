@@ -19,6 +19,7 @@ jobs:
           - traffic-challenge-fe
           - traffic-challenge-be
           - traffic-challenge-payment
+          - traffic-challenge-load-runner
     env:
       REGISTRY: ${{ vars.GABIA_REGISTRY_HOST }}
       IMAGE_NAME: ${{ matrix.image }}
@@ -37,7 +38,10 @@ jobs:
           fi
 
       - name: Build image
-        run: docker build --platform linux/amd64 --tag "$REGISTRY/$IMAGE_NAME:$MERGE_SHA" "traffic-challenge/$IMAGE_NAME"
+        run: |
+          context="$IMAGE_NAME"
+          if [[ "$IMAGE_NAME" == traffic-challenge-load-runner ]]; then context=load-runner; fi
+          docker build --platform linux/amd64 --tag "$REGISTRY/$IMAGE_NAME:$MERGE_SHA" "traffic-challenge/$context"
 
       - name: Log in to Gabia
         env:
