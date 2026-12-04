@@ -9,3 +9,12 @@ datasources:
     editable: false
     jsonData:
       timeInterval: 5s
+  - name: Challenge USE Prometheus
+    uid: challenge-use-prom
+    type: prometheus
+    access: proxy
+    url: http://prometheus-use:9090
+    isDefault: false
+    editable: false
+    jsonData:
+      timeInterval: 15s

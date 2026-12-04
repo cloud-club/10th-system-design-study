@@ -137,7 +137,7 @@ function catalog(products) {
     link.href = '#/products/' + encodeURIComponent(product.id);
     const info = element('div', 'card-info');
     const text = element('div');
-    text.append(element('h2', '', product.name), productPrices(product));
+    text.append(element('h2', '', product.name), productPrices(product), productSales(product));
     const arrow = element('span', 'arrow', '↗');
     arrow.setAttribute('aria-hidden', 'true');
     info.append(text, arrow);
@@ -262,6 +262,12 @@ async function reconcile(record, submitFirst = false) {
 }
 
 let activeProduct = null;
+function productSales(product) {
+  return element('p', 'description',
+    '누적 판매 ' + numbers.format(product.approvedOrderCount ?? 0) + '건 · ' +
+    money(product.approvedSalesAmount ?? 0));
+}
+
 function detail(product) {
   activeProduct = product;
   document.title = product.name + ' · CLOUD CLUB STORE';
@@ -277,7 +283,7 @@ function detail(product) {
   const record = recordFor(product.id);
   if (record?.status === 'PENDING') action.textContent = '결제 상태 확인';
   info.append(watch, element('h1', '', product.name), element('p', 'description', product.description),
-    productPrices(product), action);
+    productPrices(product), productSales(product), action);
   section.append(artwork(product.id), info);
   view.replaceChildren(back, section);
 }

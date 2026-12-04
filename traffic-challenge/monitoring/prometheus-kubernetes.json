@@ -1,0 +1,211 @@
+{
+  "global": {
+    "scrape_interval": "5s",
+    "scrape_timeout": "4s"
+  },
+  "scrape_configs": [
+    {
+      "job_name": "traffic-be",
+      "metrics_path": "/actuator/prometheus",
+      "static_configs": [
+        {
+          "targets": [
+            "be.team-a:8080"
+          ],
+          "labels": {
+            "team": "A"
+          }
+        },
+        {
+          "targets": [
+            "be.team-b:8080"
+          ],
+          "labels": {
+            "team": "B"
+          }
+        },
+        {
+          "targets": [
+            "be.team-c:8080"
+          ],
+          "labels": {
+            "team": "C"
+          }
+        }
+      ]
+    },
+    {
+      "job_name": "mysql",
+      "scrape_interval": "15s",
+      "static_configs": [
+        {
+          "targets": [
+            "mysql-exporter-a:9104"
+          ],
+          "labels": {
+            "team": "A"
+          }
+        },
+        {
+          "targets": [
+            "mysql-exporter-b:9104"
+          ],
+          "labels": {
+            "team": "B"
+          }
+        },
+        {
+          "targets": [
+            "mysql-exporter-c:9104"
+          ],
+          "labels": {
+            "team": "C"
+          }
+        }
+      ]
+    },
+    {
+      "job_name": "kube-state-metrics",
+      "scrape_interval": "15s",
+      "static_configs": [
+        {
+          "targets": [
+            "kube-state-metrics:8080"
+          ]
+        }
+      ],
+      "metric_relabel_configs": [
+        {
+          "source_labels": [
+            "namespace"
+          ],
+          "regex": "team-a(-payment)?",
+          "target_label": "team",
+          "replacement": "A"
+        },
+        {
+          "source_labels": [
+            "namespace"
+          ],
+          "regex": "team-b(-payment)?",
+          "target_label": "team",
+          "replacement": "B"
+        },
+        {
+          "source_labels": [
+            "namespace"
+          ],
+          "regex": "team-c(-payment)?",
+          "target_label": "team",
+          "replacement": "C"
+        }
+      ]
+    },
+    {
+      "job_name": "kubelet-cadvisor",
+      "scrape_interval": "15s",
+      "scrape_timeout": "10s",
+      "scheme": "https",
+      "authorization": {
+        "credentials_file": "/var/run/secrets/kubernetes.io/serviceaccount/token"
+      },
+      "tls_config": {
+        "ca_file": "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+      },
+      "kubernetes_sd_configs": [
+        {
+          "role": "node"
+        }
+      ],
+      "relabel_configs": [
+        {
+          "source_labels": [
+            "__meta_kubernetes_node_label_challenge_worker"
+          ],
+          "regex": ".+",
+          "action": "keep"
+        },
+        {
+          "target_label": "__address__",
+          "replacement": "kubernetes.default.svc:443"
+        },
+        {
+          "source_labels": [
+            "__meta_kubernetes_node_name"
+          ],
+          "target_label": "__metrics_path__",
+          "replacement": "/api/v1/nodes/${1}/proxy/metrics/cadvisor"
+        },
+        {
+          "source_labels": [
+            "__meta_kubernetes_node_name"
+          ],
+          "target_label": "node"
+        }
+      ],
+      "metric_relabel_configs": [
+        {
+          "source_labels": [
+            "namespace"
+          ],
+          "regex": "team-a(-payment)?",
+          "target_label": "team",
+          "replacement": "A"
+        },
+        {
+          "source_labels": [
+            "namespace"
+          ],
+          "regex": "team-b(-payment)?",
+          "target_label": "team",
+          "replacement": "B"
+        },
+        {
+          "source_labels": [
+            "namespace"
+          ],
+          "regex": "team-c(-payment)?",
+          "target_label": "team",
+          "replacement": "C"
+        }
+      ]
+    },
+    {
+      "job_name": "node-exporter",
+      "scrape_interval": "15s",
+      "scrape_timeout": "10s",
+      "kubernetes_sd_configs": [
+        {
+          "role": "pod",
+          "namespaces": {
+            "names": [
+              "ops"
+            ]
+          }
+        }
+      ],
+      "relabel_configs": [
+        {
+          "source_labels": [
+            "__meta_kubernetes_pod_label_app"
+          ],
+          "regex": "node-exporter",
+          "action": "keep"
+        },
+        {
+          "source_labels": [
+            "__meta_kubernetes_pod_container_port_name"
+          ],
+          "regex": "metrics",
+          "action": "keep"
+        },
+        {
+          "source_labels": [
+            "__meta_kubernetes_pod_node_name"
+          ],
+          "target_label": "node"
+        }
+      ]
+    }
+  ]
+}

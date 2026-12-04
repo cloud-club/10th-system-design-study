@@ -15,7 +15,10 @@ function ok(response) {
 
 export function visitStore() {
   visits.add(1);
-  target.add(Number(__ENV.TARGET_VISITS_PER_SECOND));
+  const elapsed = (Date.now() - exec.scenario.startTime) / 1000;
+  const inSurge = __ENV.SURGE_VISITS_PER_SECOND && elapsed >= 300 && elapsed < 600;
+  const targetRate = Number(inSurge ? __ENV.SURGE_VISITS_PER_SECOND : __ENV.TARGET_VISITS_PER_SECOND);
+  target.add(targetRate);
   const visit = exec.scenario.iterationInTest;
   const list = http.get(base + '/products');
   if (!ok(list)) return;

@@ -28,6 +28,6 @@ public class ProductEntity {
 
     public Product toProduct() {
         long listPrice = originalPrice == null ? price : Math.max(price, originalPrice);
-        return new Product(id, name, description, price, listPrice);
+        return new Product(id, name, description, price, listPrice, 0, 0);
     }
 }

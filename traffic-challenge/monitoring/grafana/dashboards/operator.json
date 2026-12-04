@@ -1,0 +1,993 @@
+{
+  "uid": "challenge-operator",
+  "title": "운영자 · 트래픽 챌린지",
+  "tags": [
+    "traffic-challenge",
+    "ops"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "15s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "links": [
+    {
+      "type": "link",
+      "title": "A팀 상세",
+      "url": "/grafana/d/challenge-team-a",
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "B팀 상세",
+      "url": "/grafana/d/challenge-team-b",
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "C팀 상세",
+      "url": "/grafana/d/challenge-team-c",
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "공식 테스트 비교",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "실시간 그래프는 선택한 시간 범위를 표시합니다. **구간별 결과**를 보려면 시간 선택기에서 시작을 공식 테스트 시작 시각, 끝을 종료 시각(실행 중이면 현재)으로 지정하세요. 팀당 목표는 평시 1,500회 → 폭주 12,000회 → 회복 1,500회입니다. 표는 시작 후 첫 1분에 관측된 팀별 k6 실행만 집계합니다."
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "목표 방문률과 실제 시작 방문률",
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "1분 평균 방문 시작률. 단계가 전환되면 실제 곡선에는 직전 구간이 잠시 포함됩니다.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by(team)(k6_store_visits_target_per_second{team=~\"A|B|C\"})",
+          "legendFormat": "{{team}} 목표",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum by(team)(rate(k6_store_visits_started_total{team=~\"A|B|C\"}[1m]))",
+          "legendFormat": "{{team}} 실제",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "상점 API 응답시간 p95",
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "Spring이 관측한 /api/ 요청의 1분 히스토그램 추정값입니다.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (team,le) (rate(http_server_requests_seconds_bucket{job=\"traffic-be\",team=~\"A|B|C\",uri=~\"/api/.+\"}[1m])))",
+          "legendFormat": "{{team}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "평시 · 처음 5분",
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 8,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "공식 프로필 기준. 해당 5분이 끝나면 표시됩니다. 방문 수는 remote-write 표본 기준이며 경계에 걸친 방문은 k6 최종 집계와 소폭 다를 수 있습니다.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(0 * sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds}) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) + 1500) and on() (vector(time()) >= (${__from:date:seconds} + 300))",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "(sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds}) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0))) and on() (vector(time()) >= (${__from:date:seconds} + 300))",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "expr": "((sum by(team)(clamp_min((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds}) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) or 0 * sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds}) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)))) and on() (vector(time()) >= (${__from:date:seconds} + 300))",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "expr": "(100 * (sum by(team)(clamp_min((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds}) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) or 0 * sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds}) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0))) / (sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds}) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) + (sum by(team)(clamp_min((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds}) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) or 0 * sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds}) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0))))) and on() (vector(time()) >= (${__from:date:seconds} + 300))",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "expr": "(histogram_quantile(0.95, sum by (team,le) (increase(http_server_requests_seconds_bucket{job=\"traffic-be\",team=~\"A|B|C\",uri=~\"/api/.+\"}[5m] @ ${__from:date:seconds} offset -5m)))) and on() (vector(time()) >= (${__from:date:seconds} + 300)) and on(team) ((sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds}) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0))) and on() (vector(time()) >= (${__from:date:seconds} + 300)) > 0)",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "team",
+            "mode": "outerTabular"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true
+            },
+            "renameByName": {
+              "team": "팀",
+              "Value #A": "목표",
+              "Value #B": "시작",
+              "Value #C": "누락",
+              "Value #D": "누락률",
+              "Value #E": "API p95"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "width": 75
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "누락률"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "API p95"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "폭주 · 다음 5분",
+      "gridPos": {
+        "x": 8,
+        "y": 11,
+        "w": 8,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "공식 프로필 기준. 해당 5분이 끝나면 표시됩니다. 방문 수는 remote-write 표본 기준이며 경계에 걸친 방문은 k6 최종 집계와 소폭 다를 수 있습니다.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(0 * sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) + 12000) and on() (vector(time()) >= (${__from:date:seconds} + 600))",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "(sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0))) and on() (vector(time()) >= (${__from:date:seconds} + 600))",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "expr": "((sum by(team)(clamp_min((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) or 0 * sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)))) and on() (vector(time()) >= (${__from:date:seconds} + 600))",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "expr": "(100 * (sum by(team)(clamp_min((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) or 0 * sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0))) / (sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) + (sum by(team)(clamp_min((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) or 0 * sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0))))) and on() (vector(time()) >= (${__from:date:seconds} + 600))",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "expr": "(histogram_quantile(0.95, sum by (team,le) (increase(http_server_requests_seconds_bucket{job=\"traffic-be\",team=~\"A|B|C\",uri=~\"/api/.+\"}[5m] @ ${__from:date:seconds} offset -10m)))) and on() (vector(time()) >= (${__from:date:seconds} + 600)) and on(team) ((sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -5m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0))) and on() (vector(time()) >= (${__from:date:seconds} + 600)) > 0)",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "team",
+            "mode": "outerTabular"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true
+            },
+            "renameByName": {
+              "team": "팀",
+              "Value #A": "목표",
+              "Value #B": "시작",
+              "Value #C": "누락",
+              "Value #D": "누락률",
+              "Value #E": "API p95"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "width": 75
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "누락률"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "API p95"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "회복 · 마지막 5분",
+      "gridPos": {
+        "x": 16,
+        "y": 11,
+        "w": 8,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "공식 프로필 기준. 해당 5분이 끝나면 표시됩니다. 방문 수는 remote-write 표본 기준이며 경계에 걸친 방문은 k6 최종 집계와 소폭 다를 수 있습니다.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(0 * sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) + 1500) and on() (vector(time()) >= (${__from:date:seconds} + 900))",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "(sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0))) and on() (vector(time()) >= (${__from:date:seconds} + 900))",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "expr": "((sum by(team)(clamp_min((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) or 0 * sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)))) and on() (vector(time()) >= (${__from:date:seconds} + 900))",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "expr": "(100 * (sum by(team)(clamp_min((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) or 0 * sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0))) / (sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) + (sum by(team)(clamp_min((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_dropped_iterations_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0)) or 0 * sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0))))) and on() (vector(time()) >= (${__from:date:seconds} + 900))",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "expr": "(histogram_quantile(0.95, sum by (team,le) (increase(http_server_requests_seconds_bucket{job=\"traffic-be\",team=~\"A|B|C\",uri=~\"/api/.+\"}[5m] @ ${__from:date:seconds} offset -15m)))) and on() (vector(time()) >= (${__from:date:seconds} + 900)) and on(team) ((sum by(team)(clamp_min((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) - ((max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -10m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m))) or 0 * (max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[5m] @ ${__from:date:seconds} offset -15m) and on(team,run) group by(team,run)(max_over_time(k6_store_visits_started_total{team=~\"A|B|C\"}[1m] @ ${__from:date:seconds} offset -1m)))),0))) and on() (vector(time()) >= (${__from:date:seconds} + 900)) > 0)",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "team",
+            "mode": "outerTabular"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true
+            },
+            "renameByName": {
+              "team": "팀",
+              "Value #A": "목표",
+              "Value #B": "시작",
+              "Value #C": "누락",
+              "Value #D": "누락률",
+              "Value #E": "API p95"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "width": 75
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "누락률"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "API p95"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "누락 방문률 · 회/초",
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(team)(rate(k6_dropped_iterations_total{team=~\"A|B|C\"}[1m])) or 0 * sum by(team)(rate(k6_store_visits_started_total{team=~\"A|B|C\"}[1m]))",
+          "legendFormat": "{{team}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "주문 처리 대기",
+      "gridPos": {
+        "x": 12,
+        "y": 17,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by(team)(traffic_orders_pending{job=\"traffic-be\",team=~\"A|B|C\"})",
+          "legendFormat": "{{team}} 미처리",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "k6 가상 사용자",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "공식 스크립트의 설정 상한은 팀당 200 VU입니다.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by(team)(k6_vus{team=~\"A|B|C\"})",
+          "legendFormat": "{{team}} 사용",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "max by(team)(k6_vus_max{team=~\"A|B|C\"})",
+          "legendFormat": "{{team}} k6 보고 최대",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "MySQL CPU · 코어",
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(namespace)(rate(container_cpu_usage_seconds_total{job=\"kubelet-cadvisor\",namespace=~\"team-[abc]\",container=\"db\"}[1m]))",
+          "legendFormat": "{{namespace}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-use-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Tomcat 요청 스레드",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by(team)(tomcat_threads_busy_threads{job=\"traffic-be\",team=~\"A|B|C\"})",
+          "legendFormat": "{{team}} 사용",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "max by(team)(tomcat_threads_config_max_threads{job=\"traffic-be\",team=~\"A|B|C\"})",
+          "legendFormat": "{{team}} 최대",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Hikari 커넥션",
+      "gridPos": {
+        "x": 12,
+        "y": 33,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by(team)(hikaricp_connections_pending{job=\"traffic-be\",team=~\"A|B|C\"})",
+          "legendFormat": "{{team}} 대기",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "max by(team)(hikaricp_connections_active{job=\"traffic-be\",team=~\"A|B|C\"})",
+          "legendFormat": "{{team}} 사용",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "공유 load-runner CPU · 코어",
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(namespace)(rate(container_cpu_usage_seconds_total{job=\"kubelet-cadvisor\",namespace=~\"ops\",container=\"load-runner\"}[1m]))",
+          "legendFormat": "load-runner",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-use-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "공유 load-runner 메모리",
+      "gridPos": {
+        "x": 12,
+        "y": 41,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(container_memory_working_set_bytes{job=\"kubelet-cadvisor\",namespace=\"ops\",container=\"load-runner\"})",
+          "legendFormat": "Working Set",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-use-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "상점 API 5xx 비율",
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (sum by(team)(rate(http_server_requests_seconds_count{job=\"traffic-be\",uri=~\"/api/.+\",status=~\"5..\"}[1m])) or 0 * sum by(team)(rate(http_server_requests_seconds_count{job=\"traffic-be\",uri=~\"/api/.+\"}[1m]))) / (sum by(team)(rate(http_server_requests_seconds_count{job=\"traffic-be\",uri=~\"/api/.+\"}[1m])) > 0)",
+          "legendFormat": "{{team}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Spring 지표 수집 상태",
+      "gridPos": {
+        "x": 12,
+        "y": 49,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-prom"
+      },
+      "description": "1은 수집 성공, 0은 실패입니다.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min by(team)(up{job=\"traffic-be\",team=~\"A|B|C\"})",
+          "legendFormat": "{{team}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    }
+  ]
+}

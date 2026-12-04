@@ -1,0 +1,19 @@
+"global":
+  "scrape_interval": "5s"
+  "scrape_timeout": "4s"
+"scrape_configs":
+- "job_name": "traffic-be"
+  "metrics_path": "/actuator/prometheus"
+  "static_configs":
+  - "labels":
+      "team": "A"
+    "targets":
+    - "be.team-a:8080"
+  - "labels":
+      "team": "B"
+    "targets":
+    - "be.team-b:8080"
+  - "labels":
+      "team": "C"
+    "targets":
+    - "be.team-c:8080"

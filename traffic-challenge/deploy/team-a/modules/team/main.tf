@@ -1,3 +1,7 @@
+variable "storefront_image_tag" {
+  type    = string
+  default = null
+}
 terraform {
   required_providers {
     kubernetes = { source = "hashicorp/kubernetes" }
@@ -17,27 +21,31 @@ locals {
       image        = "mysql:8.4", port = 3306, ns = var.team, worker = var.team
       env          = { MYSQL_DATABASE = "traffic", MYSQL_USER = "traffic", MYSQL_RANDOM_ROOT_PASSWORD = "yes" }
       password_env = "MYSQL_PASSWORD", mount = "/var/lib/mysql", health = null
-      cpu          = "250m", memory = "512Mi"
+      cpu          = "1", memory = "512Mi"
     }
     payment = {
       image = "${var.image_prefix}-payment:${var.image_tag}", port = 8000, ns = local.payment_ns, worker = var.payment_worker
-      env   = {}, password_env = null, mount = "/data", health = "/health"
-      cpu   = "100m", memory = "128Mi"
+      env   = { PAYMENT_STARTS_PER_SECOND = "200" }, password_env = null, mount = "/data", health = "/health"
+      cpu   = "1", memory = "128Mi"
     }
     be = {
       image = "${var.image_prefix}-be:${var.image_tag}", port = 8080, ns = var.team, worker = var.team
       env = {
-        SPRING_DATASOURCE_URL      = "jdbc:mysql://db:3306/traffic?allowPublicKeyRetrieval=true&sslMode=DISABLED"
-        SPRING_DATASOURCE_USERNAME = "traffic"
-        PAYMENT_BASE_URL           = "http://payment.${local.payment_ns}:8000"
+        SPRING_DATASOURCE_URL                      = "jdbc:mysql://db:3306/traffic?allowPublicKeyRetrieval=true&sslMode=DISABLED"
+        SPRING_DATASOURCE_USERNAME                 = "traffic"
+        SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE = "10"
+        SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE      = "5"
+        SERVER_TOMCAT_THREADS_MAX                  = "50"
+        SERVER_TOMCAT_THREADS_MIN_SPARE            = "10"
+        PAYMENT_BASE_URL                           = "http://payment.${local.payment_ns}:8000"
       }
       password_env = "SPRING_DATASOURCE_PASSWORD", mount = null, health = "/actuator/health"
-      cpu          = "250m", memory = "512Mi"
+      cpu          = "1", memory = "512Mi"
     }
     fe = {
       image = "${var.image_prefix}-fe:${var.image_tag}", port = 80, ns = var.team, worker = var.team
       env   = {}, password_env = null, mount = null, health = "/"
-      cpu   = "50m", memory = "32Mi"
+      cpu   = "1", memory = "32Mi"
     }
   }
 }
@@ -52,6 +60,12 @@ resource "kubernetes_persistent_volume_claim_v1" "data" {
   metadata {
     name      = "${each.key}-data"
     namespace = kubernetes_namespace_v1.space[each.value.ns].metadata[0].name
+  }
+  lifecycle {
+    ignore_changes = [
+      metadata[0].annotations["cluster.meta.x-k8s.io/name"],
+      metadata[0].annotations["tenant.meta.x-k8s.io/id"]
+    ]
   }
   wait_until_bound = false
   spec {
@@ -102,9 +116,12 @@ resource "kubernetes_deployment_v1" "app" {
         image_pull_secrets { name = "gabia-pull" }
         container {
           name  = each.key
-          image = each.value.image
+          image = var.storefront_image_tag != null && contains(["fe", "be"], each.key) ? "${var.image_prefix}-${each.key}:${var.storefront_image_tag}" : each.value.image
           port { container_port = each.value.port }
-          resources { requests = { cpu = each.value.cpu, memory = each.value.memory } }
+          resources {
+            requests = { cpu = each.value.cpu, memory = each.value.memory }
+            limits   = each.key == "be" ? { cpu = "1" } : {}
+          }
           dynamic "env" {
             for_each = each.value.env
             content {
