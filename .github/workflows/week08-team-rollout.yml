@@ -69,9 +69,8 @@ jobs:
   deploy:
     needs: publish
     runs-on: ubuntu-latest
-    environment: ${{ github.ref_name == 'week08/team-a' && 'team-a' || github.ref_name == 'week08/team-b' && 'team-b' || 'team-c' }}
     env:
-      KUBE_CONFIG: ${{ secrets.TEAM_KUBECONFIG }}
+      KUBE_CONFIG: ${{ secrets[format('TEAM_{0}_KUBECONFIG', github.ref_name == 'week08/team-a' && 'A' || github.ref_name == 'week08/team-b' && 'B' || 'C')] }}
       FE_IMAGE: ${{ needs.publish.outputs.fe }}
       BE_IMAGE: ${{ needs.publish.outputs.be }}
       BRANCH: ${{ github.ref_name }}
@@ -86,7 +85,7 @@ jobs:
           umask 077
           export KUBECONFIG="$RUNNER_TEMP/team-kubeconfig"
           trap 'rm -f "$KUBECONFIG"' EXIT
-          printf '%s' "${KUBE_CONFIG:?Set TEAM_KUBECONFIG in the team environment}" > "$KUBECONFIG"
+          printf '%s' "${KUBE_CONFIG:?Set the matching TEAM_A_KUBECONFIG, TEAM_B_KUBECONFIG, or TEAM_C_KUBECONFIG repository secret}" > "$KUBECONFIG"
           ns="${BRANCH#week08/}"
           kubectl -n "$ns" set image deployment/be "be=$BE_IMAGE"
           kubectl -n "$ns" rollout status deployment/be --timeout=5m
