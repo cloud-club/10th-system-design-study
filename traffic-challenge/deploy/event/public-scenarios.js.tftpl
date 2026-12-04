@@ -1,0 +1,7 @@
+window.publicScenarios = ${scenarios};
+${controller}
+
+const operatorLink = document.createElement('a');
+operatorLink.href = 'https://1.201.114.63:8082/ops.html#traffic';
+operatorLink.textContent = '운영자로 로그인';
+document.querySelector('#traffic .actions').append(operatorLink);

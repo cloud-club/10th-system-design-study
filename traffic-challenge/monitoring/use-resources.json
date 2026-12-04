@@ -1,0 +1,856 @@
+[
+  {
+    "apiVersion": "v1",
+    "kind": "ServiceAccount",
+    "metadata": {
+      "name": "prometheus-monitor",
+      "namespace": "ops"
+    }
+  },
+  {
+    "apiVersion": "v1",
+    "kind": "ServiceAccount",
+    "metadata": {
+      "name": "kube-state-metrics",
+      "namespace": "ops"
+    }
+  },
+  {
+    "apiVersion": "rbac.authorization.k8s.io/v1",
+    "kind": "ClusterRole",
+    "metadata": {
+      "name": "challenge-prometheus"
+    },
+    "rules": [
+      {
+        "apiGroups": [
+          ""
+        ],
+        "resources": [
+          "nodes",
+          "pods",
+          "services",
+          "endpoints"
+        ],
+        "verbs": [
+          "get",
+          "list",
+          "watch"
+        ]
+      },
+      {
+        "apiGroups": [
+          ""
+        ],
+        "resources": [
+          "nodes/proxy"
+        ],
+        "verbs": [
+          "get"
+        ]
+      }
+    ]
+  },
+  {
+    "apiVersion": "rbac.authorization.k8s.io/v1",
+    "kind": "ClusterRole",
+    "metadata": {
+      "name": "challenge-kube-state"
+    },
+    "rules": [
+      {
+        "apiGroups": [
+          ""
+        ],
+        "resources": [
+          "nodes",
+          "pods"
+        ],
+        "verbs": [
+          "list",
+          "watch"
+        ]
+      },
+      {
+        "apiGroups": [
+          "apps"
+        ],
+        "resources": [
+          "deployments"
+        ],
+        "verbs": [
+          "list",
+          "watch"
+        ]
+      },
+      {
+        "apiGroups": [
+          "autoscaling"
+        ],
+        "resources": [
+          "horizontalpodautoscalers"
+        ],
+        "verbs": [
+          "list",
+          "watch"
+        ]
+      }
+    ]
+  },
+  {
+    "apiVersion": "rbac.authorization.k8s.io/v1",
+    "kind": "ClusterRoleBinding",
+    "metadata": {
+      "name": "challenge-prometheus"
+    },
+    "roleRef": {
+      "apiGroup": "rbac.authorization.k8s.io",
+      "kind": "ClusterRole",
+      "name": "challenge-prometheus"
+    },
+    "subjects": [
+      {
+        "kind": "ServiceAccount",
+        "name": "prometheus-monitor",
+        "namespace": "ops"
+      }
+    ]
+  },
+  {
+    "apiVersion": "rbac.authorization.k8s.io/v1",
+    "kind": "ClusterRoleBinding",
+    "metadata": {
+      "name": "challenge-kube-state"
+    },
+    "roleRef": {
+      "apiGroup": "rbac.authorization.k8s.io",
+      "kind": "ClusterRole",
+      "name": "challenge-kube-state"
+    },
+    "subjects": [
+      {
+        "kind": "ServiceAccount",
+        "name": "kube-state-metrics",
+        "namespace": "ops"
+      }
+    ]
+  },
+  {
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+      "name": "kube-state-metrics",
+      "namespace": "ops"
+    },
+    "spec": {
+      "replicas": 1,
+      "selector": {
+        "matchLabels": {
+          "app": "kube-state-metrics"
+        }
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app": "kube-state-metrics"
+          }
+        },
+        "spec": {
+          "nodeSelector": {
+            "challenge-worker": "ops"
+          },
+          "tolerations": [
+            {
+              "key": "dedicated",
+              "operator": "Equal",
+              "value": "ops",
+              "effect": "NoSchedule"
+            }
+          ],
+          "automountServiceAccountToken": true,
+          "containers": [
+            {
+              "name": "kube-state-metrics",
+              "image": "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0",
+              "args": [
+                "--resources=pods,nodes,deployments,horizontalpodautoscalers",
+                "--metric-labels-allowlist=nodes=[challenge-worker]"
+              ],
+              "ports": [
+                {
+                  "containerPort": 8080,
+                  "name": "metrics"
+                }
+              ],
+              "resources": {
+                "requests": {
+                  "cpu": "50m",
+                  "memory": "64Mi"
+                },
+                "limits": {
+                  "cpu": "250m",
+                  "memory": "256Mi"
+                }
+              },
+              "readinessProbe": {
+                "httpGet": {
+                  "path": "/metrics",
+                  "port": 8080
+                },
+                "timeoutSeconds": 3
+              },
+              "securityContext": {
+                "allowPrivilegeEscalation": false,
+                "capabilities": {
+                  "drop": [
+                    "ALL"
+                  ]
+                }
+              }
+            }
+          ],
+          "serviceAccountName": "kube-state-metrics"
+        }
+      }
+    }
+  },
+  {
+    "apiVersion": "v1",
+    "kind": "Service",
+    "metadata": {
+      "name": "kube-state-metrics",
+      "namespace": "ops"
+    },
+    "spec": {
+      "selector": {
+        "app": "kube-state-metrics"
+      },
+      "ports": [
+        {
+          "port": 8080,
+          "targetPort": 8080
+        }
+      ]
+    }
+  },
+  {
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+      "name": "mysql-exporter-a",
+      "namespace": "ops"
+    },
+    "spec": {
+      "replicas": 1,
+      "selector": {
+        "matchLabels": {
+          "app": "mysql-exporter-a"
+        }
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app": "mysql-exporter-a"
+          }
+        },
+        "spec": {
+          "nodeSelector": {
+            "challenge-worker": "ops"
+          },
+          "tolerations": [
+            {
+              "key": "dedicated",
+              "operator": "Equal",
+              "value": "ops",
+              "effect": "NoSchedule"
+            }
+          ],
+          "automountServiceAccountToken": false,
+          "containers": [
+            {
+              "name": "mysql-exporter-a",
+              "image": "prom/mysqld-exporter:v0.21.0",
+              "args": [
+                "--config.my-cnf=/etc/mysql-exporter/my.cnf",
+                "--no-collect.slave_status",
+                "--no-collect.info_schema.innodb_cmp",
+                "--no-collect.info_schema.innodb_cmpmem",
+                "--no-collect.info_schema.query_response_time",
+                "--exporter.query_timeout=2",
+                "--collect.info_schema.innodb_trx"
+              ],
+              "ports": [
+                {
+                  "containerPort": 9104,
+                  "name": "metrics"
+                }
+              ],
+              "resources": {
+                "requests": {
+                  "cpu": "50m",
+                  "memory": "64Mi"
+                },
+                "limits": {
+                  "cpu": "250m",
+                  "memory": "256Mi"
+                }
+              },
+              "readinessProbe": {
+                "httpGet": {
+                  "path": "/metrics",
+                  "port": 9104
+                },
+                "timeoutSeconds": 3
+              },
+              "securityContext": {
+                "allowPrivilegeEscalation": false,
+                "capabilities": {
+                  "drop": [
+                    "ALL"
+                  ]
+                }
+              },
+              "volumeMounts": [
+                {
+                  "name": "auth",
+                  "mountPath": "/etc/mysql-exporter",
+                  "readOnly": true
+                }
+              ]
+            }
+          ],
+          "volumes": [
+            {
+              "name": "auth",
+              "secret": {
+                "secretName": "mysql-exporter-a"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "apiVersion": "v1",
+    "kind": "Service",
+    "metadata": {
+      "name": "mysql-exporter-a",
+      "namespace": "ops"
+    },
+    "spec": {
+      "selector": {
+        "app": "mysql-exporter-a"
+      },
+      "ports": [
+        {
+          "port": 9104,
+          "targetPort": 9104
+        }
+      ]
+    }
+  },
+  {
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+      "name": "mysql-exporter-b",
+      "namespace": "ops"
+    },
+    "spec": {
+      "replicas": 1,
+      "selector": {
+        "matchLabels": {
+          "app": "mysql-exporter-b"
+        }
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app": "mysql-exporter-b"
+          }
+        },
+        "spec": {
+          "nodeSelector": {
+            "challenge-worker": "ops"
+          },
+          "tolerations": [
+            {
+              "key": "dedicated",
+              "operator": "Equal",
+              "value": "ops",
+              "effect": "NoSchedule"
+            }
+          ],
+          "automountServiceAccountToken": false,
+          "containers": [
+            {
+              "name": "mysql-exporter-b",
+              "image": "prom/mysqld-exporter:v0.21.0",
+              "args": [
+                "--config.my-cnf=/etc/mysql-exporter/my.cnf",
+                "--no-collect.slave_status",
+                "--no-collect.info_schema.innodb_cmp",
+                "--no-collect.info_schema.innodb_cmpmem",
+                "--no-collect.info_schema.query_response_time",
+                "--exporter.query_timeout=2",
+                "--collect.info_schema.innodb_trx"
+              ],
+              "ports": [
+                {
+                  "containerPort": 9104,
+                  "name": "metrics"
+                }
+              ],
+              "resources": {
+                "requests": {
+                  "cpu": "50m",
+                  "memory": "64Mi"
+                },
+                "limits": {
+                  "cpu": "250m",
+                  "memory": "256Mi"
+                }
+              },
+              "readinessProbe": {
+                "httpGet": {
+                  "path": "/metrics",
+                  "port": 9104
+                },
+                "timeoutSeconds": 3
+              },
+              "securityContext": {
+                "allowPrivilegeEscalation": false,
+                "capabilities": {
+                  "drop": [
+                    "ALL"
+                  ]
+                }
+              },
+              "volumeMounts": [
+                {
+                  "name": "auth",
+                  "mountPath": "/etc/mysql-exporter",
+                  "readOnly": true
+                }
+              ]
+            }
+          ],
+          "volumes": [
+            {
+              "name": "auth",
+              "secret": {
+                "secretName": "mysql-exporter-b"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "apiVersion": "v1",
+    "kind": "Service",
+    "metadata": {
+      "name": "mysql-exporter-b",
+      "namespace": "ops"
+    },
+    "spec": {
+      "selector": {
+        "app": "mysql-exporter-b"
+      },
+      "ports": [
+        {
+          "port": 9104,
+          "targetPort": 9104
+        }
+      ]
+    }
+  },
+  {
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+      "name": "mysql-exporter-c",
+      "namespace": "ops"
+    },
+    "spec": {
+      "replicas": 1,
+      "selector": {
+        "matchLabels": {
+          "app": "mysql-exporter-c"
+        }
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app": "mysql-exporter-c"
+          }
+        },
+        "spec": {
+          "nodeSelector": {
+            "challenge-worker": "ops"
+          },
+          "tolerations": [
+            {
+              "key": "dedicated",
+              "operator": "Equal",
+              "value": "ops",
+              "effect": "NoSchedule"
+            }
+          ],
+          "automountServiceAccountToken": false,
+          "containers": [
+            {
+              "name": "mysql-exporter-c",
+              "image": "prom/mysqld-exporter:v0.21.0",
+              "args": [
+                "--config.my-cnf=/etc/mysql-exporter/my.cnf",
+                "--no-collect.slave_status",
+                "--no-collect.info_schema.innodb_cmp",
+                "--no-collect.info_schema.innodb_cmpmem",
+                "--no-collect.info_schema.query_response_time",
+                "--exporter.query_timeout=2",
+                "--collect.info_schema.innodb_trx"
+              ],
+              "ports": [
+                {
+                  "containerPort": 9104,
+                  "name": "metrics"
+                }
+              ],
+              "resources": {
+                "requests": {
+                  "cpu": "50m",
+                  "memory": "64Mi"
+                },
+                "limits": {
+                  "cpu": "250m",
+                  "memory": "256Mi"
+                }
+              },
+              "readinessProbe": {
+                "httpGet": {
+                  "path": "/metrics",
+                  "port": 9104
+                },
+                "timeoutSeconds": 3
+              },
+              "securityContext": {
+                "allowPrivilegeEscalation": false,
+                "capabilities": {
+                  "drop": [
+                    "ALL"
+                  ]
+                }
+              },
+              "volumeMounts": [
+                {
+                  "name": "auth",
+                  "mountPath": "/etc/mysql-exporter",
+                  "readOnly": true
+                }
+              ]
+            }
+          ],
+          "volumes": [
+            {
+              "name": "auth",
+              "secret": {
+                "secretName": "mysql-exporter-c"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "apiVersion": "v1",
+    "kind": "Service",
+    "metadata": {
+      "name": "mysql-exporter-c",
+      "namespace": "ops"
+    },
+    "spec": {
+      "selector": {
+        "app": "mysql-exporter-c"
+      },
+      "ports": [
+        {
+          "port": 9104,
+          "targetPort": 9104
+        }
+      ]
+    }
+  },
+  {
+    "apiVersion": "apps/v1",
+    "kind": "DaemonSet",
+    "metadata": {
+      "name": "node-exporter",
+      "namespace": "ops"
+    },
+    "spec": {
+      "selector": {
+        "matchLabels": {
+          "app": "node-exporter"
+        }
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app": "node-exporter"
+          }
+        },
+        "spec": {
+          "automountServiceAccountToken": false,
+          "affinity": {
+            "nodeAffinity": {
+              "requiredDuringSchedulingIgnoredDuringExecution": {
+                "nodeSelectorTerms": [
+                  {
+                    "matchExpressions": [
+                      {
+                        "key": "challenge-worker",
+                        "operator": "Exists"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "tolerations": [
+            {
+              "key": "dedicated",
+              "operator": "Exists",
+              "effect": "NoSchedule"
+            }
+          ],
+          "containers": [
+            {
+              "name": "node-exporter",
+              "image": "prom/node-exporter:v1.13.1",
+              "args": [
+                "--path.procfs=/host/proc",
+                "--path.sysfs=/host/sys",
+                "--path.rootfs=/host/root",
+                "--collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/kubelet/pods|var/lib/containerd)($|/)"
+              ],
+              "ports": [
+                {
+                  "containerPort": 9100,
+                  "name": "metrics"
+                }
+              ],
+              "resources": {
+                "requests": {
+                  "cpu": "50m",
+                  "memory": "32Mi"
+                },
+                "limits": {
+                  "cpu": "250m",
+                  "memory": "128Mi"
+                }
+              },
+              "securityContext": {
+                "runAsUser": 65534,
+                "runAsNonRoot": true,
+                "allowPrivilegeEscalation": false,
+                "capabilities": {
+                  "drop": [
+                    "ALL"
+                  ]
+                }
+              },
+              "volumeMounts": [
+                {
+                  "name": "proc",
+                  "mountPath": "/host/proc",
+                  "readOnly": true
+                },
+                {
+                  "name": "sys",
+                  "mountPath": "/host/sys",
+                  "readOnly": true
+                },
+                {
+                  "name": "root",
+                  "mountPath": "/host/root",
+                  "readOnly": true
+                }
+              ]
+            }
+          ],
+          "volumes": [
+            {
+              "name": "proc",
+              "hostPath": {
+                "path": "/proc",
+                "type": "Directory"
+              }
+            },
+            {
+              "name": "sys",
+              "hostPath": {
+                "path": "/sys",
+                "type": "Directory"
+              }
+            },
+            {
+              "name": "root",
+              "hostPath": {
+                "path": "/",
+                "type": "Directory"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "apiVersion": "v1",
+    "kind": "PersistentVolumeClaim",
+    "metadata": {
+      "name": "prometheus-use-data",
+      "namespace": "ops"
+    },
+    "spec": {
+      "accessModes": [
+        "ReadWriteOnce"
+      ],
+      "resources": {
+        "requests": {
+          "storage": "5Gi"
+        }
+      }
+    }
+  },
+  {
+    "apiVersion": "v1",
+    "kind": "Service",
+    "metadata": {
+      "name": "prometheus-use",
+      "namespace": "ops"
+    },
+    "spec": {
+      "selector": {
+        "app": "prometheus-use"
+      },
+      "ports": [
+        {
+          "port": 9090,
+          "targetPort": 9090
+        }
+      ]
+    }
+  },
+  {
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+      "name": "prometheus-use",
+      "namespace": "ops"
+    },
+    "spec": {
+      "replicas": 1,
+      "strategy": {
+        "type": "Recreate"
+      },
+      "selector": {
+        "matchLabels": {
+          "app": "prometheus-use"
+        }
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app": "prometheus-use"
+          },
+          "annotations": {
+            "config-sha": "8f1e8258b5a107acc40f29fb07bafdbd25775822e3726f38221ce6bc7c289651"
+          }
+        },
+        "spec": {
+          "serviceAccountName": "prometheus-monitor",
+          "securityContext": {
+            "fsGroup": 65534
+          },
+          "nodeSelector": {
+            "challenge-worker": "ops"
+          },
+          "tolerations": [
+            {
+              "key": "dedicated",
+              "operator": "Equal",
+              "value": "ops",
+              "effect": "NoSchedule"
+            }
+          ],
+          "containers": [
+            {
+              "name": "prometheus",
+              "image": "prom/prometheus:v3.16.0",
+              "args": [
+                "--config.file=/etc/prometheus/prometheus.yml",
+                "--storage.tsdb.path=/prometheus",
+                "--storage.tsdb.retention.time=7d",
+                "--storage.tsdb.retention.size=4GB"
+              ],
+              "ports": [
+                {
+                  "containerPort": 9090
+                }
+              ],
+              "readinessProbe": {
+                "httpGet": {
+                  "path": "/-/ready",
+                  "port": 9090
+                },
+                "timeoutSeconds": 3
+              },
+              "resources": {
+                "requests": {
+                  "cpu": "100m",
+                  "memory": "128Mi"
+                },
+                "limits": {
+                  "cpu": "500m",
+                  "memory": "512Mi"
+                }
+              },
+              "volumeMounts": [
+                {
+                  "name": "config",
+                  "mountPath": "/etc/prometheus/prometheus.yml",
+                  "subPath": "use-prometheus.yml",
+                  "readOnly": true
+                },
+                {
+                  "name": "data",
+                  "mountPath": "/prometheus"
+                }
+              ]
+            }
+          ],
+          "volumes": [
+            {
+              "name": "config",
+              "configMap": {
+                "name": "monitoring"
+              }
+            },
+            {
+              "name": "data",
+              "persistentVolumeClaim": {
+                "claimName": "prometheus-use-data"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,2365 @@
+{
+  "uid": "challenge-use",
+  "title": "트래픽 챌린지 · USE 자원·병목 진단",
+  "tags": [
+    "traffic-challenge",
+    "USE"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "15s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "links": [
+    {
+      "title": "API·주문·k6 대시보드",
+      "type": "link",
+      "url": "/grafana/d/challenge-store",
+      "includeVars": false,
+      "keepTime": true
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "team",
+        "label": "앱 팀 · Spring/MySQL",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "challenge-use-prom"
+        },
+        "query": {
+          "query": "label_values(up{job=\"traffic-be\"},team)",
+          "refId": "team"
+        },
+        "refresh": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      },
+      {
+        "name": "namespace",
+        "label": "컨테이너 네임스페이스",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "challenge-use-prom"
+        },
+        "query": {
+          "query": "label_values(kube_pod_info,namespace)",
+          "refId": "namespace"
+        },
+        "refresh": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "(ops|team-.*)",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "regex": "/^(team-.*|ops)$/"
+      },
+      {
+        "name": "node",
+        "label": "워커 노드",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "challenge-use-prom"
+        },
+        "query": {
+          "query": "label_values(node_cpu_seconds_total,node)",
+          "refId": "node"
+        },
+        "refresh": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "읽는 순서 · 사용률 → 포화도 → 오류",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**U**: CPU·메모리를 얼마나 쓰는가 → **S**: CPU throttling·스레드·커넥션·락 대기가 쌓이는가 → **E**: 오류·OOM·재시작이 발생하는가.\n\n상단 필터: **앱 팀**은 Spring/MySQL, **네임스페이스**는 컨테이너, **워커**는 노드 패널에 적용됩니다. CPU requests는 예약 기준이고 limits는 상한입니다. 메모리 limit 미설정 컨테이너에는 제한 대비 비율을 표시하지 않습니다. 빈 데이터는 0으로 대체하지 않으며 하단 수집 상태를 확인하세요.\n\nDB 커밋·롤백 패널은 명시적 SQL 명령률입니다(자동 커밋 포함 전체 TPS 아님). 활성 InnoDB 트랜잭션 수·최장 경과 시간은 전용 모니터링 계정으로 수집합니다. 읽기 전용·짧은 트랜잭션은 InnoDB 노출 및 수집 주기 특성상 모두 잡히지는 않습니다. Hikari active는 사용 중 커넥션 수이지 활성 트랜잭션 수가 아닙니다."
+      }
+    },
+    {
+      "id": 100,
+      "type": "row",
+      "title": "U · 노드와 컨테이너 자원 사용량",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 101,
+      "type": "timeseries",
+      "title": "워커 CPU 사용률",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - avg by(node) (rate(node_cpu_seconds_total{job=\"node-exporter\",node=~\"$node\",mode=\"idle\"}[$__rate_interval])))",
+          "legendFormat": "{{node}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "type": "timeseries",
+      "title": "워커 메모리 사용률",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - node_memory_MemAvailable_bytes{job=\"node-exporter\",node=~\"$node\"} / node_memory_MemTotal_bytes{job=\"node-exporter\",node=~\"$node\"})",
+          "legendFormat": "{{node}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "type": "timeseries",
+      "title": "컨테이너 CPU 실제 사용 · 코어",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cores",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(namespace,pod,container) (rate(container_cpu_usage_seconds_total{job=\"kubelet-cadvisor\",namespace=~\"$namespace\",container!=\"\",container!=\"POD\"}[$__rate_interval]))",
+          "legendFormat": "{{namespace}} {{pod}} {{container}} {{instance}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "type": "timeseries",
+      "title": "컨테이너 CPU 예약량 / 상한 · 코어",
+      "description": "limits가 없는 컨테이너는 상한 시계열이 없습니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 15,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cores",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kube_pod_container_resource_requests{namespace=~\"$namespace\",resource=\"cpu\"}",
+          "legendFormat": "예약 {{namespace}} {{pod}} {{container}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "kube_pod_container_resource_limits{namespace=~\"$namespace\",resource=\"cpu\"}",
+          "legendFormat": "상한 {{namespace}} {{pod}} {{container}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "type": "timeseries",
+      "title": "컨테이너 CPU 상한 대비 사용률",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum by(namespace,pod,container) (rate(container_cpu_usage_seconds_total{job=\"kubelet-cadvisor\",namespace=~\"$namespace\",container!=\"\",container!=\"POD\"}[$__rate_interval])) / on(namespace,pod,container) (kube_pod_container_resource_limits{namespace=~\"$namespace\",resource=\"cpu\"} > 0)",
+          "legendFormat": "{{namespace}} {{pod}} {{container}} {{instance}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "type": "timeseries",
+      "title": "컨테이너 메모리 Working Set",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 23,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(namespace,pod,container) (container_memory_working_set_bytes{job=\"kubelet-cadvisor\",namespace=~\"$namespace\",container!=\"\",container!=\"POD\"})",
+          "legendFormat": "{{namespace}} {{pod}} {{container}} {{instance}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "type": "timeseries",
+      "title": "컨테이너 메모리 예약량 / 상한",
+      "description": "애플리케이션 메모리 상한 미설정 상태를 확인할 수 있습니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kube_pod_container_resource_requests{namespace=~\"$namespace\",resource=\"memory\"}",
+          "legendFormat": "예약 {{namespace}} {{pod}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "kube_pod_container_resource_limits{namespace=~\"$namespace\",resource=\"memory\"}",
+          "legendFormat": "상한 {{namespace}} {{pod}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "type": "timeseries",
+      "title": "JVM Heap 사용 / 최대",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 31,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(team,instance) (jvm_memory_used_bytes{job=\"traffic-be\",team=~\"$team\",area=\"heap\"})",
+          "legendFormat": "사용 {{team}} {{instance}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "sum by(team,instance) (jvm_memory_max_bytes{job=\"traffic-be\",team=~\"$team\",area=\"heap\"})",
+          "legendFormat": "최대 {{team}} {{instance}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 109,
+      "type": "row",
+      "title": "S · CPU·메모리·스레드·커넥션 포화",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 110,
+      "type": "timeseries",
+      "title": "CPU throttling · 제한된 실행 구간 비율",
+      "description": "CPU 사용률이 낮아도 짧은 CPU burst로 throttling이 발생할 수 있습니다. CPU 오류율이 아닙니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum by(namespace,pod,container) (rate(container_cpu_cfs_throttled_periods_total{job=\"kubelet-cadvisor\",namespace=~\"$namespace\",container!=\"\",container!=\"POD\"}[$__rate_interval])) / clamp_min(sum by(namespace,pod,container) (rate(container_cpu_cfs_periods_total{job=\"kubelet-cadvisor\",namespace=~\"$namespace\",container!=\"\",container!=\"POD\"}[$__rate_interval])),0.001)",
+          "legendFormat": "{{namespace}} {{pod}} {{container}} {{instance}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "type": "timeseries",
+      "title": "노드 Load1 / CPU 코어 수",
+      "description": "1을 넘으면 CPU 수보다 runnable/일부 I/O 대기 작업이 많습니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_load1{job=\"node-exporter\",node=~\"$node\"} / on(node) group_left count by(node) (node_cpu_seconds_total{job=\"node-exporter\",node=~\"$node\",mode=\"idle\"})",
+          "legendFormat": "{{node}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "type": "timeseries",
+      "title": "노드 메모리 압박 · PSI waiting",
+      "description": "커널 PSI 제공 노드에 표시됩니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_pressure_memory_waiting_seconds_total{job=\"node-exporter\",node=~\"$node\"}[$__rate_interval]) * 100",
+          "legendFormat": "{{node}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 113,
+      "type": "timeseries",
+      "title": "JVM GC 정지 시간 비율",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum by(team,instance) (rate(jvm_gc_pause_seconds_sum{job=\"traffic-be\",team=~\"$team\"}[$__rate_interval]))",
+          "legendFormat": "{{team}} {{instance}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "type": "timeseries",
+      "title": "Tomcat 사용 / 최대 스레드",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tomcat_threads_busy_threads{job=\"traffic-be\",team=~\"$team\"}",
+          "legendFormat": "사용 {{team}} {{instance}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "tomcat_threads_config_max_threads{job=\"traffic-be\",team=~\"$team\"}",
+          "legendFormat": "최대 {{team}} {{instance}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 115,
+      "type": "timeseries",
+      "title": "JVM 스레드 상태",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 56,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(team,state) (jvm_threads_states_threads{job=\"traffic-be\",team=~\"$team\"})",
+          "legendFormat": "{{team}} {{state}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "type": "timeseries",
+      "title": "Hikari 사용 / 유휴 / 최대 커넥션",
+      "description": "사용 중 커넥션 수는 활성 DB 트랜잭션 수와 다릅니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hikaricp_connections_active{job=\"traffic-be\",team=~\"$team\"}",
+          "legendFormat": "사용 {{team}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "hikaricp_connections_idle{job=\"traffic-be\",team=~\"$team\"}",
+          "legendFormat": "유휴 {{team}}",
+          "range": true
+        },
+        {
+          "refId": "C",
+          "expr": "hikaricp_connections_max{job=\"traffic-be\",team=~\"$team\"}",
+          "legendFormat": "최대 {{team}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "type": "timeseries",
+      "title": "Hikari 커넥션 대기 스레드",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 64,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hikaricp_connections_pending{job=\"traffic-be\",team=~\"$team\"}",
+          "legendFormat": "{{team}} {{instance}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "type": "timeseries",
+      "title": "Hikari 커넥션 획득 평균 대기시간",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 72,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(hikaricp_connections_acquire_seconds_sum{job=\"traffic-be\",team=~\"$team\"}[$__rate_interval]) / (rate(hikaricp_connections_acquire_seconds_count{job=\"traffic-be\",team=~\"$team\"}[$__rate_interval]) > 0)",
+          "legendFormat": "{{team}} {{instance}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "type": "timeseries",
+      "title": "MySQL 연결 / max_connections",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 72,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "mysql_global_status_threads_connected{job=\"mysql\",team=~\"$team\"}",
+          "legendFormat": "연결 {{team}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "mysql_global_variables_max_connections{job=\"mysql\",team=~\"$team\"}",
+          "legendFormat": "최대 {{team}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 120,
+      "type": "row",
+      "title": "DB · 트랜잭션·락·쿼리·버퍼",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 80,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 150,
+      "type": "timeseries",
+      "title": "활성 InnoDB 트랜잭션 수",
+      "description": "PROCESS 권한으로 information_schema.innodb_trx 수집. 현재 열린 InnoDB 트랜잭션이며 TPS나 Hikari 사용 중 연결 수와 다릅니다. 수집 간격 사이에 끝난 트랜잭션은 보이지 않을 수 있습니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 81,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(team) (mysql_info_schema_innodb_trx_transactions{team=~\"$team\"}) or on(team) (0 * (mysql_up{team=~\"$team\"} == 1))",
+          "legendFormat": "{{team}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-use-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 151,
+      "type": "timeseries",
+      "title": "가장 오래 열린 InnoDB 트랜잭션 · 경과 시간",
+      "description": "PROCESS 권한으로 information_schema.innodb_trx 수집. 현재 열린 InnoDB 트랜잭션이며 TPS나 Hikari 사용 중 연결 수와 다릅니다. 수집 간격 사이에 끝난 트랜잭션은 보이지 않을 수 있습니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 81,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by(team) (mysql_info_schema_innodb_trx_oldest_transaction_age_seconds{team=~\"$team\"}) or on(team) (0 * (mysql_up{team=~\"$team\"} == 1))",
+          "legendFormat": "{{team}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "challenge-use-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "type": "timeseries",
+      "title": "명시적 COMMIT / ROLLBACK 명령률",
+      "description": "명시적 SQL 명령 호출 횟수입니다. 자동 커밋을 포함한 전체 트랜잭션 처리량으로 해석하지 마세요.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 89,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(mysql_global_status_commands_total{job=\"mysql\",team=~\"$team\",command=~\"commit|rollback\"}[$__rate_interval])",
+          "legendFormat": "{{team}} {{command}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "type": "timeseries",
+      "title": "MySQL 실행 중 스레드",
+      "description": "모니터링 쿼리도 포함됩니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 89,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "mysql_global_status_threads_running{job=\"mysql\",team=~\"$team\"}",
+          "legendFormat": "{{team}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "type": "timeseries",
+      "title": "InnoDB 현재 행 잠금 대기",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 97,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "mysql_global_status_innodb_row_lock_current_waits{job=\"mysql\",team=~\"$team\"}",
+          "legendFormat": "{{team}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "type": "timeseries",
+      "title": "InnoDB 행 잠금 대기 발생률",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 97,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(mysql_global_status_innodb_row_lock_waits{job=\"mysql\",team=~\"$team\"}[$__rate_interval])",
+          "legendFormat": "{{team}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 125,
+      "type": "timeseries",
+      "title": "InnoDB 행 잠금 평균 대기시간",
+      "description": "락 대기가 없으면 값 없음이 정상입니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 105,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(mysql_global_status_innodb_row_lock_time{job=\"mysql\",team=~\"$team\"}[$__rate_interval]) / (rate(mysql_global_status_innodb_row_lock_waits{job=\"mysql\",team=~\"$team\"}[$__rate_interval]) > 0) / 1000",
+          "legendFormat": "{{team}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "type": "timeseries",
+      "title": "MySQL 쿼리 처리량",
+      "description": "모니터링 쿼리 포함. HTTP RPS와 다릅니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 105,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(mysql_global_status_questions{job=\"mysql\",team=~\"$team\"}[$__rate_interval])",
+          "legendFormat": "{{team}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 127,
+      "type": "timeseries",
+      "title": "InnoDB 버퍼 풀 적중률",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 113,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - rate(mysql_global_status_innodb_buffer_pool_reads{job=\"mysql\",team=~\"$team\"}[$__rate_interval]) / (rate(mysql_global_status_innodb_buffer_pool_read_requests{job=\"mysql\",team=~\"$team\"}[$__rate_interval]) > 0))",
+          "legendFormat": "{{team}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 128,
+      "type": "timeseries",
+      "title": "Hikari 커넥션 점유 평균 시간",
+      "description": "DB 커넥션을 빌린 시간이며 트랜잭션 시간 그 자체는 아닙니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 113,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(hikaricp_connections_usage_seconds_sum{job=\"traffic-be\",team=~\"$team\"}[$__rate_interval]) / (rate(hikaricp_connections_usage_seconds_count{job=\"traffic-be\",team=~\"$team\"}[$__rate_interval]) > 0)",
+          "legendFormat": "{{team}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 129,
+      "type": "row",
+      "title": "I/O · 디스크와 네트워크",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 121,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 130,
+      "type": "timeseries",
+      "title": "워커 디스크 사용률",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 122,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - node_filesystem_avail_bytes{job=\"node-exporter\",node=~\"$node\",fstype!~\"tmpfs|overlay|squashfs\",mountpoint=\"/\"} / node_filesystem_size_bytes{job=\"node-exporter\",node=~\"$node\",fstype!~\"tmpfs|overlay|squashfs\",mountpoint=\"/\"})",
+          "legendFormat": "{{node}} {{device}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 131,
+      "type": "timeseries",
+      "title": "디스크 I/O busy 비율",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 122,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * rate(node_disk_io_time_seconds_total{job=\"node-exporter\",node=~\"$node\",device!~\"loop.*|ram.*\"}[$__rate_interval])",
+          "legendFormat": "{{node}} {{device}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 132,
+      "type": "timeseries",
+      "title": "디스크 평균 I/O 대기시간",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 130,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(rate(node_disk_read_time_seconds_total{job=\"node-exporter\",node=~\"$node\"}[$__rate_interval]) + rate(node_disk_write_time_seconds_total{job=\"node-exporter\",node=~\"$node\"}[$__rate_interval])) / ((rate(node_disk_reads_completed_total{job=\"node-exporter\",node=~\"$node\"}[$__rate_interval]) + rate(node_disk_writes_completed_total{job=\"node-exporter\",node=~\"$node\"}[$__rate_interval])) > 0)",
+          "legendFormat": "{{node}} {{device}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 133,
+      "type": "timeseries",
+      "title": "노드 네트워크 수신 / 송신",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 130,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_network_receive_bytes_total{job=\"node-exporter\",node=~\"$node\",device!~\"lo|veth.*|cali.*\"}[$__rate_interval])",
+          "legendFormat": "수신 {{node}} {{device}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "rate(node_network_transmit_bytes_total{job=\"node-exporter\",node=~\"$node\",device!~\"lo|veth.*|cali.*\"}[$__rate_interval])",
+          "legendFormat": "송신 {{node}} {{device}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 134,
+      "type": "row",
+      "title": "E · 실패·재시작·수집 장애",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 138,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 135,
+      "type": "timeseries",
+      "title": "컨테이너 재시작 · 선택 구간 누적 증가",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 139,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase(kube_pod_container_status_restarts_total{namespace=~\"$namespace\"}[$__range])",
+          "legendFormat": "{{namespace}} {{pod}} {{container}} {{instance}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 136,
+      "type": "timeseries",
+      "title": "마지막 종료 원인 OOMKilled",
+      "description": "1이면 마지막 종료 원인이 OOM입니다. 최근 발생 건수는 아닙니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 139,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kube_pod_container_status_last_terminated_reason{namespace=~\"$namespace\",reason=\"OOMKilled\"}",
+          "legendFormat": "{{namespace}} {{pod}} {{container}} {{instance}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 137,
+      "type": "timeseries",
+      "title": "Hikari 커넥션 획득 타임아웃",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 147,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(hikaricp_connections_timeout_total{job=\"traffic-be\",team=~\"$team\"}[$__rate_interval])",
+          "legendFormat": "{{team}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 138,
+      "type": "timeseries",
+      "title": "HTTP 5xx 응답 발생률",
+      "description": "클라이언트 연결 실패는 서버 HTTP 지표에 잡히지 않을 수 있어 k6 지표와 함께 보세요.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 147,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(team) (rate(http_server_requests_seconds_count{job=\"traffic-be\",team=~\"$team\",uri=~\"/api/.*\",status=~\"5..\"}[$__rate_interval]))",
+          "legendFormat": "{{team}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 139,
+      "type": "timeseries",
+      "title": "MySQL 중단된 연결 / 접속 실패",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 155,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(mysql_global_status_aborted_clients{job=\"mysql\",team=~\"$team\"}[$__rate_interval])",
+          "legendFormat": "중단 {{team}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "rate(mysql_global_status_aborted_connects{job=\"mysql\",team=~\"$team\"}[$__rate_interval])",
+          "legendFormat": "접속 실패 {{team}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 140,
+      "type": "timeseries",
+      "title": "노드 네트워크 오류 / 드롭",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 155,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_network_receive_errs_total{job=\"node-exporter\",node=~\"$node\",device!=\"lo\"}[$__rate_interval]) + rate(node_network_transmit_errs_total{job=\"node-exporter\",node=~\"$node\",device!=\"lo\"}[$__rate_interval])",
+          "legendFormat": "오류 {{node}} {{device}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "rate(node_network_receive_drop_total{job=\"node-exporter\",node=~\"$node\",device!=\"lo\"}[$__rate_interval]) + rate(node_network_transmit_drop_total{job=\"node-exporter\",node=~\"$node\",device!=\"lo\"}[$__rate_interval])",
+          "legendFormat": "드롭 {{node}} {{device}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 141,
+      "type": "timeseries",
+      "title": "수집 대상 상태 · 1 정상 / 0 실패",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 163,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=~\"traffic-be|mysql|kubelet-cadvisor|node-exporter|kube-state-metrics\"}",
+          "legendFormat": "{{job}} {{team}} {{node}} {{instance}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 142,
+      "type": "timeseries",
+      "title": "MySQL 연결 상태 · 1 정상 / 0 실패",
+      "description": "exporter HTTP up=1만으로 DB 연결 성공을 판단하지 마세요. collector 오류는 exporter 로그를 확인합니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "challenge-use-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 163,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "mysql_up{job=\"mysql\",team=~\"$team\"}",
+          "legendFormat": "DB 연결 {{team}}",
+          "range": true
+        }
+      ]
+    }
+  ]
+}

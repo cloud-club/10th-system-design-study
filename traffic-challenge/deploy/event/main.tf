@@ -1,3 +1,7 @@
+variable "storefront_image_tag" {
+  type    = string
+  default = null
+}
 terraform {
   required_version = ">= 1.7, < 2.0"
   required_providers {
@@ -28,13 +32,14 @@ locals {
 }
 
 module "store" {
-  for_each       = local.teams
-  source         = "../team-a/modules/team"
-  team           = each.key
-  image_prefix   = "${var.registry_host}/traffic-challenge"
-  image_tag      = var.image_tag
-  storage_class  = var.storage_class
-  payment_worker = "ops"
+  for_each             = local.teams
+  source               = "../team-a/modules/team"
+  team                 = each.key
+  image_prefix         = "${var.registry_host}/traffic-challenge"
+  image_tag            = var.image_tag
+  storefront_image_tag = var.storefront_image_tag
+  storage_class        = var.storage_class
+  payment_worker       = "ops"
 }
 
 resource "kubernetes_namespace_v1" "ops" {

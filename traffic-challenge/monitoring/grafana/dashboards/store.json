@@ -758,5 +758,13 @@
         "options": []
       }
     ]
-  }
+  },
+  "links": [
+    {
+      "title": "USE 자원·병목 진단",
+      "type": "link",
+      "url": "/grafana/d/challenge-use",
+      "keepTime": true
+    }
+  ]
 }

@@ -1,5 +1,6 @@
 const byId = id => document.getElementById(id);
-const runner = 'http://' + location.hostname + ':18805';
+const runner = window.operatorRunner || ('http://' + location.hostname + ':18805');
+const catalog = window.publicScenarios;
 let latest = null;
 let busy = false;
 let seq = 0;
@@ -18,6 +19,12 @@ async function updatePreview() {
   byId('scenario-source').textContent = '';
   panel.querySelector('details').hidden = true;
   if (!name) return;
+  if (catalog) {
+    const scenario = catalog.find(item => item.file === name);
+    byId('scenario-title').textContent = scenario.title;
+    byId('scenario-description').textContent = scenario.description;
+    return;
+  }
   try {
     const response = await fetch(runner + '/scripts/' + encodeURIComponent(name));
     if (!response.ok) throw Error();
@@ -43,8 +50,8 @@ function selectedTeams() {
 function updateButtons() {
   const teams = selectedTeams();
   const active = team => latest?.runs[team]?.active;
-  byId('start').disabled = busy || !latest || !teams.length || !byId('script').value || teams.some(active);
-  byId('stop').disabled = busy || !latest || !teams.some(active);
+  byId('start').disabled = Boolean(catalog) || busy || !latest || !teams.length || !byId('script').value || teams.some(active);
+  byId('stop').disabled = Boolean(catalog) || busy || !latest || !teams.some(active);
 }
 
 function render(state) {
@@ -68,10 +75,10 @@ function render(state) {
   const menu = byId('script');
   if (JSON.stringify([...menu.options].map(o => o.value)) !== JSON.stringify(state.scripts)) {
     const previous = menu.value;
-    const labels = { 'normal.js': '평상시 트래픽', 'surge.js': '폭주 트래픽' };
+    const labels = { 'normal-live.js': '평상시 트래픽 (10분)', 'surge-live.js': '공식 폭주 테스트 (15분)' };
     menu.replaceChildren(...state.scripts.map(name => new Option(labels[name] || name, name)));
     if (state.scripts.includes(previous)) menu.value = previous;
-    else if (state.scripts.includes('normal.js')) menu.value = 'normal.js';
+    else if (state.scripts.includes('normal-live.js')) menu.value = 'normal-live.js';
   }
   byId('run-state').replaceChildren(...['A', 'B', 'C'].map(team => {
     const row = document.createElement('div');
@@ -83,7 +90,7 @@ function render(state) {
     detail.textContent = run?.script || '';
     const status = document.createElement('span');
     status.className = 'run-status';
-    status.textContent = run?.state || (enabled.includes(team) ? '대기' : '대상 미설정');
+    status.textContent = catalog ? '운영자 화면에서 확인' : run?.state || (enabled.includes(team) ? '대기' : '대상 미설정');
     status.dataset.state = status.textContent;
     row.append(name, detail, status);
     return row;
@@ -95,6 +102,11 @@ function render(state) {
 
 async function refresh() {
   if (busy || byId('traffic').hidden) return;
+  if (catalog) {
+    render({teams: ['A', 'B', 'C'], scripts: catalog.map(item => item.file), runs: {}});
+    byId('notice').textContent = '팀별 실행과 스크립트 원문 조회는 운영자 연결에서 사용할 수 있어요.';
+    return;
+  }
   const id = ++seq;
   try {
     const res = await fetch(runner + '/state');
@@ -151,4 +163,4 @@ byId('start').onclick = () => command('start');
 byId('stop').onclick = () => command('stop');
 window.addEventListener('hashchange', showOpsTab);
 showOpsTab();
-setInterval(refresh, 2500);
+if (!catalog) setInterval(refresh, 2500);
