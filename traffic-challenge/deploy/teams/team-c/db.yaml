@@ -23,7 +23,9 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-      - env:
+      - args:
+        - "--innodb-buffer-pool-size=1G"
+        env:
         - name: MYSQL_DATABASE
           value: traffic
         - name: MYSQL_RANDOM_ROOT_PASSWORD
@@ -54,9 +56,11 @@ spec:
           successThreshold: 1
           timeoutSeconds: 3
         resources:
+          limits:
+            memory: 3Gi
           requests:
-            cpu: '1'
-            memory: 512Mi
+            cpu: 3500m
+            memory: 2Gi
         volumeMounts:
         - mountPath: "/var/lib/mysql"
           mountPropagation: None

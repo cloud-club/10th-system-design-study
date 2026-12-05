@@ -9,15 +9,15 @@ metadata:
     app: be
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
       app: be
   strategy:
     rollingUpdate:
-      maxSurge: 25%
-      maxUnavailable: 25%
+      maxSurge: 1
+      maxUnavailable: 0
     type: RollingUpdate
   template:
     metadata:
@@ -37,6 +37,12 @@ spec:
           value: '10'
         - name: SPRING_DATA_REDIS_HOST
           value: redis
+        - name: SPRING_DATA_REDIS_PORT
+          value: '6379'
+        - name: MANAGEMENT_HEALTH_REDIS_ENABLED
+          value: 'false'
+        - name: JAVA_TOOL_OPTIONS
+          value: "-XX:MaxRAMPercentage=70"
         - name: PAYMENT_BASE_URL
           value: http://payment.team-c-payment:8000
         - name: SPRING_DATASOURCE_URL
@@ -66,10 +72,11 @@ spec:
           timeoutSeconds: 3
         resources:
           limits:
-            cpu: '1'
+            cpu: '2'
+            memory: 2Gi
           requests:
             cpu: '1'
-            memory: 512Mi
+            memory: 2Gi
       imagePullSecrets:
       - name: gabia-pull
       nodeSelector:

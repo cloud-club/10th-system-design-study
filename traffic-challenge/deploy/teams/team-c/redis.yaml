@@ -32,7 +32,7 @@ spec:
               command: ["sh", "-ec", "test \"$(redis-cli ping)\" = PONG"]
             periodSeconds: 5
           resources:
-            requests: {cpu: 500m, memory: 512Mi}
+            requests: {cpu: 500m, memory: 1Gi}
             limits: {cpu: "1", memory: 1536Mi}
           volumeMounts:
             - name: data
