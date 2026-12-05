@@ -132,40 +132,41 @@
 
 ---
 
-## 4. 공식 본 테스트(GameDay) 실측 결과 보완란
+## 4. 공식 본 테스트(GameDay) 실측 결과 (`18:11 ~ 18:22`)
 
-> 본 테스트(평시 5분 → 폭주 5분 + 8분 BE 1개 종료 → 평시 5분 → 잔여 처리 5분) 종료 직후 Grafana 및 운영진 집계 기준으로 아래 빈칸을 확정 기입합니다.
+> 평시(`5 방문/s`) → 폭주(`40 방문/s`, `18:16:30 ~ 18:21:30`) + **폭주 중 BE Pod 1개 강제 종료**(`~18:19:30`, `hjlzz` 재기동 확인) → 평시(`5 방문/s`) 전 구간 실측 Grafana 결과입니다.
 
 | 평가 항목 | 측정 지표 | 공식 테스트 실측 결과 | 목표 달성 여부 / 비고 |
 | :--- | :--- | :---: | :--- |
-| **공통 부하 소화** | 목표 방문 달성률 / 방문 누락 수 (`dropped_iterations`) | `[본 테스트 후 기입]` | |
-| **1. 상품 전체조회 (30점)** | 폭주 구간 `GET /api/products` P95 / 5xx 오류율 | `[본 테스트 후 기입]` | |
-| **2. 주문·결제 품질 (35점)** | 주문 접수 P95 / 총 승인 완료 건수(금액) / 종료 시 미처리 수 | `[본 테스트 후 기입]` | 원장·DB·화면 거래액 일치 여부 포함 |
-| **3. 실시간성 (15점)** | 승인 후 주문 상태 반영 지연(목표 10s) / 거래액 반영 지연(목표 30s) | `[본 테스트 후 기입]` | |
-| **4. 장애 자동 복구 (20점)** | 8분 BE 강제 종료 후 서비스 정상화 시간(목표 60s) / 유실·중복 건수 | `[본 테스트 후 기입]` | |
+| **공통 부하 소화** | 목표·실제 방문률 / 방문 누락 수(`dropped_iterations`) | **목표선·실제선 100% 일치** / **누락 `0건`** | 평시 `5/s` ↔ 폭주 `40/s` 전 구간 누락 0 |
+| **1. 상품 전체조회 (30점)** | 폭주 구간 `GET /api/products` P95 / 5xx 오류율 | **P95 `1 ms`** *(전 구간 평탄)* / **5xx `0%`** | N+1 제거 및 1초 스냅샷으로 폭주 영향 없음 |
+| **2. 주문·결제 품질 (35점)** | 주문 접수 P95 / 외부 결제 오류 / 승인 소요 P95 | **접수 P95 `4~8 ms`** / **`ResourceAccessException`·`429`·`504` `0건`** / **승인 P95 `<= 10 s`** | `200 none` 100%, 폭주 종료 즉시 `PENDING` 정상 수렴 |
+| **3. 실시간성 (15점)** | 접속·통계 API P95 / 승인 반영 P95 | **접속·통계 P95 `~0.95 ms (< 1 ms)`** / **승인 P95 `6.5~9.9 s`** | 목표(주문 상태 10s, 거래액 30s) 이내 유지 |
+| **4. 장애 자동 복구 (20점)** | `18:19:30` BE 1개 종료 후 5xx · 다운타임 / 자원 상태 | **5xx `0건`(무중단)** · **수집 `1 정상`** / 워커 CPU 피크 `13.7%`, 스로틀링 **`0%`**, OOM **`0건`** | `hjlzz` Pod 즉시 재기동(`459 MiB`), Tomcat/Hikari 대기 `0` |
+
+> *(원장·DB·상점 누적 거래액 최종 대조 수치 등 운영진 집계표 수치는 채점 결과 확인 시 추가 보완 가능)*
 
 ---
 
-## 5. 별첨: 2차 개선안 상태 실측 Grafana 지표 (`16:22 ~ 17:22`)
+## 5. 별첨: 공식 폭주·장애 시나리오 실측 Grafana (`18:11 ~ 18:22`)
 
-> `16:57:30`에 1차 개선안이 반영되어 지연 시간·CPU·DB 부하가 급감했고, `17:07`·`17:15` 순간 부하 유입에서도 지연 상승 없이 `0%` 오류율을 유지했으며, `17:19`에 2차 개선안(Keep-Alive 정합 보완)까지 무중단 반영 완료된 상태입니다.
-> *(참고: `16:58` 이후 각 API의 초당 요청률 그래프 수치가 기존의 1/3로 낮아진 것은 `be` 복제본이 `1 → 3`으로 늘어나면서 단일 Service 대상을 스크래핑하는 Prometheus 특성상 Pod당 평균 처리량이 표시되기 때문이며, 상단 `k6 실제 방문률`은 `5 방문/s`로 동일합니다.)*
+> 평시(`5 방문/s`)에서 폭주(`40 방문/s`)로 계단식 상승하고 `18:19:30`경 BE 컨테이너 1대가 종료·재기동되는 전 과정에서 **HTTP 5xx 0건, 방문 누락 0건, CPU 스로틀링 0%, Hikari 대기 스레드 0, MySQL 버퍼 풀 적중률 100%** 상태를 유지했습니다.
 
-### 5.1 부하 달성·방문 누락 및 상품 조회 응답 지연
-![부하 및 상품 조회 지표](./docs/images/team-a-v2/01-overview-and-products.png)
+### 5.1 부하 달성·방문 누락 `0` · 주문 승인 P95 (`<= 10s`) · 상품 조회 P95 (`1ms`)
+![공식 테스트 부하 및 상품 조회](./docs/images/team-a-official/01-k6-and-products.png)
 
-### 5.2 주문 접수·외부 결제 결과·미처리 주문 수 및 접속/통계 API 지연
-![주문 결제 및 통계 지표](./docs/images/team-a-v2/02-orders-payment-presence.png)
+### 5.2 주문 접수 P95 (`4~8ms`) · 외부 결제 `200 none` 100% · 접속/통계 P95 (`< 1ms`)
+![공식 테스트 주문 결제 및 통계](./docs/images/team-a-official/02-orders-payment-presence.jpg)
 
-### 5.3 스레드/커넥션 풀 여유도 및 워커 노드 CPU·메모리 변화 (`20.5% → 2.28%`)
-![스레드 풀 및 워커 자원](./docs/images/team-a-v2/03-threads-pool-node-cpu.png)
+### 5.3 스레드/커넥션 풀 여유도 · BE 재기동 포함 워커 CPU (피크 `13.7%`) · 메모리 (`21%`)
+![공식 테스트 병목 진단 및 워커 자원](./docs/images/team-a-official/03-threads-pool-node-cpu.jpg)
+![공식 테스트 컨테이너 Working Set 및 JVM Heap](./docs/images/team-a-official/04-memory-jvm-heap.jpg)
 
-### 5.4 JVM Heap 정상화(`3.77 GiB → 1.20 GiB`), CPU 스로틀링(`0%`), 노드 Load1(`0.01`)
-![메모리 및 스로틀링 지표](./docs/images/team-a-v2/04-memory-jvm-throttling.png)
+### 5.4 포화도(`CPU Throttling 0%`, `PSI 0%`, `Load1 max 0.106`) 및 Hikari 대기 `0` (`59.1µs`)
+![공식 테스트 포화도 지표](./docs/images/team-a-official/05-throttling-load-psi-gc.jpg)
+![공식 테스트 Hikari 및 MySQL 연결](./docs/images/team-a-official/06-hikari-mysql-connections.png)
 
-### 5.5 MySQL 쿼리 처리량 감소, 버퍼 풀 적중률(`100%`), 커넥션 점유 시간(`13ms → 2.23ms`)
-![DB 쿼리 및 버퍼 풀 지표](./docs/images/team-a-v2/07-db-queries-buffer-holdtime.png)
-
-### 5.6 디스크 I/O 안정화(`9.0% → 1.63%`), OOMKilled(`0`), HTTP 5xx 및 커넥션 오류(`0`)
-![디스크 IO 및 재시작 지표](./docs/images/team-a-v2/08-disk-io-restarts-oom.png)
-![오류 및 수집 정상 상태](./docs/images/team-a-v2/09-errors-network-targets.png)
+### 5.5 DB 쿼리 (`max 262 ops/s`, Rollback `0`, 행 잠금 대기 `0`, 버퍼 풀 `100%`) · 오류 `0건`
+![공식 테스트 DB 트랜잭션 및 쿼리](./docs/images/team-a-official/07-db-commits-locks-queries.png)
+![공식 테스트 버퍼 풀 및 디스크 IO](./docs/images/team-a-official/08-buffer-holdtime-disk-io.jpg)
+![공식 테스트 실패 재시작 및 오류 지표](./docs/images/team-a-official/09-errors-oom-network.jpg)
