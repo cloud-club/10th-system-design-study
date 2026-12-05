@@ -32,8 +32,8 @@ class PaymentClientConfig {
         ConnectionConfig connConfig = ConnectionConfig.custom()
                 .setConnectTimeout(Timeout.of(settings.connectTimeout()))
                 .setSocketTimeout(Timeout.of(settings.readTimeout()))
-                .setTimeToLive(TimeValue.ofMinutes(5))
-                .setValidateAfterInactivity(TimeValue.ofSeconds(10))
+                .setTimeToLive(TimeValue.ofMinutes(2))
+                .setValidateAfterInactivity(TimeValue.ofMilliseconds(500))
                 .build();
 
         PoolingHttpClientConnectionManager manager = PoolingHttpClientConnectionManagerBuilder.create()
@@ -51,9 +51,13 @@ class PaymentClientConfig {
         RequestConfig requestConfig = RequestConfig.custom()
                 .setConnectionRequestTimeout(Timeout.ofSeconds(2))
                 .build();
+        // FastAPI Uvicorn default --timeout-keep-alive is 5s; retire idle sockets at 3s to prevent half-closed resets.
         return HttpClients.custom()
                 .setConnectionManager(manager)
                 .setDefaultRequestConfig(requestConfig)
+                .setKeepAliveStrategy((response, context) -> TimeValue.ofSeconds(3))
+                .evictExpiredConnections()
+                .evictIdleConnections(TimeValue.ofSeconds(3))
                 .disableAutomaticRetries()
                 .build();
     }
