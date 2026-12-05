@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.health.contributor.Status;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -53,6 +54,41 @@ class CatalogCacheTest {
         assertEquals(List.of(product), cache.products());
         assertEquals(200, cache.totalSales());
         verifyNoInteractions(products, jdbc);
+    }
+
+    @Test
+    void readinessTracksBackgroundWarmupExpiryAndRecoveryWithoutProbeIo() {
+        assertEquals(Status.OUT_OF_SERVICE, cache.health().getStatus());
+        verifyNoInteractions(shared, products, jdbc);
+
+        when(shared.read()).thenReturn(new CatalogCache.Snapshot(10000, List.of(product)));
+        cache.refreshInBackground();
+        clearInvocations(shared, products, jdbc);
+        assertEquals(Status.UP, cache.health().getStatus());
+
+        when(clock.millis()).thenReturn(17999L);
+        assertEquals(Status.UP, cache.health().getStatus());
+        when(clock.millis()).thenReturn(18000L);
+        assertEquals(Status.OUT_OF_SERVICE, cache.health().getStatus());
+        verifyNoInteractions(shared, products, jdbc);
+
+        when(shared.read()).thenReturn(new CatalogCache.Snapshot(18000, List.of(product)));
+        cache.refreshInBackground();
+        assertEquals(Status.UP, cache.health().getStatus());
+    }
+
+    @Test
+    void redisOutageDoesNotBlockReadinessWhileLocalFallbackIsFresh() {
+        when(shared.read()).thenThrow(new RedisConnectionFailureException("offline"));
+        cache.refreshInBackground();
+        assertEquals(Status.UP, cache.health().getStatus());
+
+        when(clock.millis()).thenReturn(14000L);
+        when(products.findAllByOrderByIdAsc()).thenThrow(new RuntimeException("DB down"));
+        cache.refreshInBackground();
+        assertEquals(Status.UP, cache.health().getStatus());
+        when(clock.millis()).thenReturn(18000L);
+        assertEquals(Status.OUT_OF_SERVICE, cache.health().getStatus());
     }
 
     @Test

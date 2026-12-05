@@ -10,6 +10,8 @@ import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.health.contributor.Health;
+import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -25,7 +27,7 @@ import study.traffic.repository.ProductRepository;
 @Component
 @Slf4j
 @ConditionalOnProperty(name = "traffic.cache.enabled", havingValue = "true")
-public class CatalogCache {
+public class CatalogCache implements HealthIndicator {
     static final long MAX_AGE_MS = 8000;
     static final long REFRESH_AFTER_MS = 3000;
     public record Snapshot(long createdAt, List<Product> products) {}
@@ -63,6 +65,12 @@ public class CatalogCache {
 
     @Scheduled(fixedDelay = 1000, scheduler = "catalogScheduler")
     public void refreshInBackground() { refresh(true); }
+
+    @Override
+    public Health health() {
+        // Probes only observe local state; background refresh continues while this BE is not ready.
+        return (usable(local) ? Health.up() : Health.outOfService()).build();
+    }
 
     public List<Product> products() {
         Snapshot value = local;
