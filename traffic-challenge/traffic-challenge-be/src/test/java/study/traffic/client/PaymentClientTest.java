@@ -109,6 +109,38 @@ class PaymentClientTest {
         server.verify();
     }
 
+    @Test
+    void staleSocketResetChecksLedgerAndImmediatelyRetriesOnceWhenMissing() {
+        server.expect(once(), requestTo("/payments")).andExpect(method(HttpMethod.POST))
+                .andRespond(request -> {
+                    throw new java.net.SocketException("Connection reset");
+                });
+        server.expect(once(), requestTo("/payments/" + order.orderId())).andExpect(method(HttpMethod.GET))
+                .andRespond(withStatus(HttpStatus.NOT_FOUND));
+        server.expect(once(), requestTo("/payments")).andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess(approvedJson(89000), MediaType.APPLICATION_JSON));
+
+        var outcome = payments.submit(order);
+        assertEquals(OrderStatus.APPROVED, outcome.status());
+        assertEquals(NextAction.COMPLETED, outcome.nextAction());
+        server.verify();
+    }
+
+    @Test
+    void readTimeoutChecksLedgerWithoutImmediateDuplicatePost() {
+        server.expect(once(), requestTo("/payments")).andExpect(method(HttpMethod.POST))
+                .andRespond(request -> {
+                    throw new java.net.SocketTimeoutException("Read timed out");
+                });
+        server.expect(once(), requestTo("/payments/" + order.orderId())).andExpect(method(HttpMethod.GET))
+                .andRespond(withStatus(HttpStatus.NOT_FOUND));
+
+        var outcome = payments.submit(order);
+        assertEquals(OrderStatus.PENDING, outcome.status());
+        assertEquals(NextAction.MISSING_IN_LEDGER, outcome.nextAction());
+        server.verify();
+    }
+
     private String approvedJson(long amount) {
         return """
                 {"paymentId":"%s","status":"APPROVED","amount":%d,"approvedAt":"2026-12-01T00:00:00Z"}
