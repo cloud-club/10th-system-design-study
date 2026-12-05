@@ -1,4 +1,4 @@
-# Current cluster baseline. Use ../apply.sh to preserve the live image.
+# Current cluster baseline tuned for team-a. Automatically applied by ci-apply.py on merge.
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -9,15 +9,15 @@ metadata:
     app: be
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 3
   revisionHistoryLimit: 10
   selector:
     matchLabels:
       app: be
   strategy:
     rollingUpdate:
-      maxSurge: 25%
-      maxUnavailable: 25%
+      maxSurge: 1
+      maxUnavailable: 0
     type: RollingUpdate
   template:
     metadata:
@@ -27,16 +27,32 @@ spec:
       automountServiceAccountToken: false
       containers:
       - env:
+        - name: JAVA_TOOL_OPTIONS
+          value: "-XX:InitialRAMPercentage=60.0 -XX:MaxRAMPercentage=60.0 -XX:+UseG1GC"
         - name: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
-          value: '10'
+          value: '20'
         - name: SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE
-          value: '5'
-        - name: SERVER_TOMCAT_THREADS_MAX
-          value: '50'
-        - name: SERVER_TOMCAT_THREADS_MIN_SPARE
           value: '10'
+        - name: SERVER_TOMCAT_THREADS_MAX
+          value: '200'
+        - name: SERVER_TOMCAT_THREADS_MIN_SPARE
+          value: '20'
         - name: PAYMENT_BASE_URL
           value: http://payment.team-a-payment:8000
+        - name: PAYMENT_MAX_STARTS_PER_SECOND_PER_POD
+          value: '65.0'
+        - name: PAYMENT_BURST_CAPACITY
+          value: '20.0'
+        - name: PAYMENT_MAX_CONCURRENT_CALLS
+          value: '400'
+        - name: PAYMENT_INITIAL_LEASE_SECONDS
+          value: '6'
+        - name: PAYMENT_RECONCILIATION_INTERVAL_MS
+          value: '1000'
+        - name: PAYMENT_RECONCILIATION_BATCH_SIZE
+          value: '100'
+        - name: PRESENCE_WRITE_BATCH_ENABLED
+          value: 'true'
         - name: SPRING_DATASOURCE_URL
           value: jdbc:mysql://db:3306/traffic?allowPublicKeyRetrieval=true&sslMode=DISABLED
         - name: SPRING_DATASOURCE_USERNAME
@@ -49,25 +65,29 @@ spec:
               optional: false
         image: traffic-challenge.cr.gabiacloud.com/traffic-challenge-team-a-be@sha256:fc5a8b46366a9c06b3d54fda92101cecddca58548c628f4fe6e17e4fc431fc69
         imagePullPolicy: IfNotPresent
+        lifecycle:
+          preStop:
+            exec:
+              command: ["sh", "-c", "sleep 5"]
         name: be
         ports:
         - containerPort: 8080
           protocol: TCP
         readinessProbe:
-          failureThreshold: 3
+          failureThreshold: 2
           httpGet:
             path: "/actuator/health"
             port: 8080
             scheme: HTTP
-          periodSeconds: 5
+          periodSeconds: 2
           successThreshold: 1
-          timeoutSeconds: 3
+          timeoutSeconds: 2
         resources:
           limits:
-            cpu: '1'
+            memory: 2Gi
           requests:
-            cpu: '1'
-            memory: 512Mi
+            cpu: 1200m
+            memory: 1536Mi
       imagePullSecrets:
       - name: gabia-pull
       nodeSelector:

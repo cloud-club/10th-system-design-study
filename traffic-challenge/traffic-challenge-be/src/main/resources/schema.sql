@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS presence_sessions (
     product_id BIGINT,
     last_seen DATETIME(6) NOT NULL,
     PRIMARY KEY (user_id, tab_id),
+    INDEX idx_presence_last_seen_user (last_seen, user_id),
+    INDEX idx_presence_product_last_seen_user (product_id, last_seen, user_id),
     FOREIGN KEY (product_id) REFERENCES products(id)
 );
 
@@ -28,6 +30,7 @@ CREATE TABLE IF NOT EXISTS orders (
     status VARCHAR(12) NOT NULL,
     next_check DATETIME(6) NOT NULL,
     INDEX idx_orders_pending (status, next_check),
+    INDEX idx_orders_status_product_amount (status, product_id, amount),
     FOREIGN KEY (product_id) REFERENCES products(id)
 );
 

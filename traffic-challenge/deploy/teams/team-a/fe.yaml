@@ -1,4 +1,4 @@
-# Current cluster baseline. Use ../apply.sh to preserve the live image.
+# Current cluster baseline tuned for team-a. Automatically applied by ci-apply.py on merge.
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -9,15 +9,15 @@ metadata:
     app: fe
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
       app: fe
   strategy:
     rollingUpdate:
-      maxSurge: 25%
-      maxUnavailable: 25%
+      maxSurge: 1
+      maxUnavailable: 0
     type: RollingUpdate
   template:
     metadata:
@@ -42,8 +42,11 @@ spec:
           successThreshold: 1
           timeoutSeconds: 3
         resources:
+          limits:
+            cpu: 200m
+            memory: 128Mi
           requests:
-            cpu: '1'
+            cpu: 50m
             memory: 32Mi
       imagePullSecrets:
       - name: gabia-pull

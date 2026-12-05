@@ -1,12 +1,15 @@
 spring:
   application:
     name: traffic-challenge-be
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/traffic}
     username: ${SPRING_DATASOURCE_USERNAME:traffic}
     password: ${SPRING_DATASOURCE_PASSWORD:traffic}
     hikari:
       connection-init-sql: "SET time_zone = '+00:00'"
+      initialization-fail-timeout: 60000
   jpa:
     open-in-view: false
     hibernate:
@@ -18,12 +21,37 @@ spring:
 
 server:
   port: 8080
+  shutdown: graceful
   tomcat:
     mbeanregistry:
       enabled: true
 
 payment:
   base-url: ${PAYMENT_BASE_URL:http://localhost:8000}
+  connect-timeout: ${PAYMENT_CONNECT_TIMEOUT:2s}
+  read-timeout: ${PAYMENT_READ_TIMEOUT:35s}
+  max-conn-total: ${PAYMENT_MAX_CONN_TOTAL:450}
+  max-conn-per-route: ${PAYMENT_MAX_CONN_PER_ROUTE:450}
+  max-starts-per-second-per-pod: ${PAYMENT_MAX_STARTS_PER_SECOND_PER_POD:65.0}
+  burst-capacity: ${PAYMENT_BURST_CAPACITY:20.0}
+  max-concurrent-calls: ${PAYMENT_MAX_CONCURRENT_CALLS:400}
+  initial-lease-seconds: ${PAYMENT_INITIAL_LEASE_SECONDS:6}
+  claim-lease-seconds: ${PAYMENT_CLAIM_LEASE_SECONDS:10}
+  retry-backoff-seconds: ${PAYMENT_RETRY_BACKOFF_SECONDS:2}
+  defer-backoff-seconds: ${PAYMENT_DEFER_BACKOFF_SECONDS:1}
+  reconciliation-interval-ms: ${PAYMENT_RECONCILIATION_INTERVAL_MS:1000}
+  reconciliation-batch-size: ${PAYMENT_RECONCILIATION_BATCH_SIZE:100}
+
+store:
+  snapshot:
+    refresh-interval-ms: ${STORE_SNAPSHOT_REFRESH_INTERVAL_MS:1000}
+    product-refresh-interval-ms: ${STORE_PRODUCT_REFRESH_INTERVAL_MS:30000}
+  presence:
+    write-batch-enabled: ${PRESENCE_WRITE_BATCH_ENABLED:true}
+    write-batch-interval-ms: ${PRESENCE_WRITE_BATCH_INTERVAL_MS:250}
+    write-batch-max-size: ${PRESENCE_WRITE_BATCH_MAX_SIZE:500}
+    cleanup-interval-ms: ${PRESENCE_CLEANUP_INTERVAL_MS:10000}
+    cleanup-batch-size: ${PRESENCE_CLEANUP_BATCH_SIZE:2000}
 
 management:
   endpoints:

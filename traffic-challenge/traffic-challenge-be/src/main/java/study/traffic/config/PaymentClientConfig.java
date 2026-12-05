@@ -1,27 +1,96 @@
 package study.traffic.config;
 
-import java.time.Duration;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.binder.httpcomponents.hc5.PoolingHttpClientConnectionManagerMetricsBinder;
+import org.apache.hc.client5.http.config.ConnectionConfig;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.core5.util.TimeValue;
+import org.apache.hc.core5.util.Timeout;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.web.client.RestClient;
+import study.traffic.config.TrafficProperties.PaymentSettings;
+import study.traffic.config.TrafficProperties.PresenceSettings;
+import study.traffic.config.TrafficProperties.SnapshotSettings;
 
 @Configuration(proxyBeanMethods = false)
-@EnableConfigurationProperties(PaymentClientConfig.Settings.class)
+@EnableConfigurationProperties({PaymentSettings.class, SnapshotSettings.class, PresenceSettings.class})
 class PaymentClientConfig {
-    @ConfigurationProperties("payment")
-    record Settings(String baseUrl, @DefaultValue("2s") Duration connectTimeout,
-                    @DefaultValue("35s") Duration readTimeout) {}
+
+    @Bean(destroyMethod = "close")
+    PoolingHttpClientConnectionManager paymentConnectionManager(PaymentSettings settings, MeterRegistry registry) {
+        ConnectionConfig connConfig = ConnectionConfig.custom()
+                .setConnectTimeout(Timeout.of(settings.connectTimeout()))
+                .setSocketTimeout(Timeout.of(settings.readTimeout()))
+                .setTimeToLive(TimeValue.ofMinutes(5))
+                .setValidateAfterInactivity(TimeValue.ofSeconds(10))
+                .build();
+
+        PoolingHttpClientConnectionManager manager = PoolingHttpClientConnectionManagerBuilder.create()
+                .setMaxConnTotal(Math.max(16, settings.maxConnTotal()))
+                .setMaxConnPerRoute(Math.max(16, settings.maxConnPerRoute()))
+                .setDefaultConnectionConfig(connConfig)
+                .build();
+
+        new PoolingHttpClientConnectionManagerMetricsBinder(manager, "payment-client").bindTo(registry);
+        return manager;
+    }
+
+    @Bean(destroyMethod = "close")
+    CloseableHttpClient paymentHttpClient(PoolingHttpClientConnectionManager manager) {
+        RequestConfig requestConfig = RequestConfig.custom()
+                .setConnectionRequestTimeout(Timeout.ofSeconds(2))
+                .build();
+        return HttpClients.custom()
+                .setConnectionManager(manager)
+                .setDefaultRequestConfig(requestConfig)
+                .disableAutomaticRetries()
+                .build();
+    }
 
     @Bean
-    RestClient paymentRestClient(RestClient.Builder builder, Settings settings) {
-        var factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(settings.connectTimeout());
-        factory.setReadTimeout(settings.readTimeout());
+    RestClient paymentRestClient(RestClient.Builder builder, PaymentSettings settings, CloseableHttpClient httpClient) {
+        var factory = new HttpComponentsClientHttpRequestFactory(httpClient);
         return builder.baseUrl(settings.baseUrl()).requestFactory(factory).build();
+    }
+
+    @Bean(name = "paymentVirtualExecutor", destroyMethod = "close")
+    ExecutorService paymentVirtualExecutor() {
+        var threadFactory = Thread.ofVirtual().name("payment-vt-", 0).factory();
+        return Executors.newThreadPerTaskExecutor(threadFactory);
+    }
+
+    @Bean(name = "snapshotTaskScheduler", defaultCandidate = false)
+    ThreadPoolTaskScheduler snapshotTaskScheduler() {
+        var scheduler = new ThreadPoolTaskScheduler();
+        scheduler.setPoolSize(1);
+        scheduler.setThreadNamePrefix("snapshot-refresh-");
+        return scheduler;
+    }
+
+    @Bean(name = "presenceFlushScheduler", defaultCandidate = false)
+    ThreadPoolTaskScheduler presenceFlushScheduler() {
+        var scheduler = new ThreadPoolTaskScheduler();
+        scheduler.setPoolSize(1);
+        scheduler.setThreadNamePrefix("presence-bg-");
+        return scheduler;
+    }
+
+    @Bean(name = "orderRecoveryScheduler", defaultCandidate = false)
+    ThreadPoolTaskScheduler orderRecoveryScheduler() {
+        var scheduler = new ThreadPoolTaskScheduler();
+        scheduler.setPoolSize(1);
+        scheduler.setThreadNamePrefix("order-recovery-");
+        return scheduler;
     }
 }
