@@ -6,6 +6,7 @@ on:
       - 'traffic-challenge/traffic-challenge-fe/**'
       - 'traffic-challenge/traffic-challenge-be/**'
       - '.github/workflows/week08-team-rollout.yml'
+      - 'traffic-challenge/deploy/teams/**'
   workflow_dispatch:
 
 permissions:
@@ -27,6 +28,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate own-team manifests
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          python -m pip install PyYAML==6.0.2
+          python traffic-challenge/deploy/teams/ci-apply.py "${BRANCH#week08/}" --validate-only
       - name: Check storefront scripts and run Spring tests
         run: |
           for script in traffic-challenge/traffic-challenge-fe/*.js; do node --check "$script"; done
@@ -75,6 +85,14 @@ jobs:
       BE_IMAGE: ${{ needs.publish.outputs.be }}
       BRANCH: ${{ github.ref_name }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install YAML parser
+        run: python -m pip install PyYAML==6.0.2
       - uses: azure/setup-kubectl@v4
         with:
           version: v1.33.4
@@ -87,7 +105,4 @@ jobs:
           trap 'rm -f "$KUBECONFIG"' EXIT
           printf '%s' "${KUBE_CONFIG:?Set the matching TEAM_A_KUBECONFIG, TEAM_B_KUBECONFIG, or TEAM_C_KUBECONFIG repository secret}" > "$KUBECONFIG"
           ns="${BRANCH#week08/}"
-          kubectl -n "$ns" set image deployment/be "be=$BE_IMAGE"
-          kubectl -n "$ns" rollout status deployment/be --timeout=5m
-          kubectl -n "$ns" set image deployment/fe "fe=$FE_IMAGE"
-          kubectl -n "$ns" rollout status deployment/fe --timeout=5m
+          python traffic-challenge/deploy/teams/ci-apply.py "$ns"
