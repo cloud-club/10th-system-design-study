@@ -1,0 +1,57 @@
+# Current cluster baseline. Use ../apply.sh to preserve the live image.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fe
+  namespace: team-c
+  labels:
+    app: fe
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: fe
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: fe
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - image: traffic-challenge.cr.gabiacloud.com/traffic-challenge-team-c-fe@sha256:87ccb0e379f4dda65c35c1fbdf090db4ef676294ea577ebfaaef91a1f3af6978
+        imagePullPolicy: IfNotPresent
+        name: fe
+        ports:
+        - containerPort: 80
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: "/"
+            port: 80
+            scheme: HTTP
+          periodSeconds: 5
+          successThreshold: 1
+          timeoutSeconds: 3
+        resources:
+          requests:
+            cpu: '1'
+            memory: 32Mi
+      imagePullSecrets:
+      - name: gabia-pull
+      nodeSelector:
+        challenge-worker: team-c
+      terminationGracePeriodSeconds: 30
+      tolerations:
+      - effect: NoSchedule
+        key: dedicated
+        operator: Equal
+        value: team-c
