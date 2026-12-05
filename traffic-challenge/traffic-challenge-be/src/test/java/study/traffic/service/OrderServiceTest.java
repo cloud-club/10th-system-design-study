@@ -26,4 +26,43 @@ class OrderServiceTest {
         assertEquals(pending, service.place(id, 1));
         verifyNoInteractions(payments, repository);
     }
+
+    @Test
+    void stateReflectionIsRecordedOnlyAfterTransactionCommit() {
+        var repository = mock(OrderRepository.class);
+        var registry = new SimpleMeterRegistry();
+        var service = new OrderService(repository, mock(PendingOrderWriter.class), mock(PaymentClient.class), registry);
+        UUID id = UUID.randomUUID();
+        when(repository.updatePending(id, OrderStatus.APPROVED)).thenReturn(1);
+        org.springframework.transaction.support.TransactionSynchronizationManager.initSynchronization();
+        try {
+            service.applyOutcome(id, new PaymentClient.Outcome(OrderStatus.APPROVED, java.time.Instant.now().minusSeconds(2)));
+            var timer = registry.get("traffic.order.state.reflection").timer();
+            assertEquals(0, timer.count());
+            org.springframework.transaction.support.TransactionSynchronizationManager.getSynchronizations()
+                    .forEach(org.springframework.transaction.support.TransactionSynchronization::afterCommit);
+            assertEquals(1, timer.count());
+            assertTrue(timer.totalTime(java.util.concurrent.TimeUnit.SECONDS) >= 2);
+        } finally {
+            org.springframework.transaction.support.TransactionSynchronizationManager.clearSynchronization();
+        }
+    }
+
+    @Test
+    void rolledBackApprovalDoesNotRecordReflectionSuccess() {
+        var repository = mock(OrderRepository.class);
+        var registry = new SimpleMeterRegistry();
+        var service = new OrderService(repository, mock(PendingOrderWriter.class), mock(PaymentClient.class), registry);
+        UUID id = UUID.randomUUID();
+        when(repository.updatePending(id, OrderStatus.APPROVED)).thenReturn(1);
+        org.springframework.transaction.support.TransactionSynchronizationManager.initSynchronization();
+        try {
+            service.applyOutcome(id, new PaymentClient.Outcome(OrderStatus.APPROVED, java.time.Instant.now().minusSeconds(2)));
+            org.springframework.transaction.support.TransactionSynchronizationManager.getSynchronizations().forEach(
+                callback -> callback.afterCompletion(org.springframework.transaction.support.TransactionSynchronization.STATUS_ROLLED_BACK));
+            assertEquals(0, registry.get("traffic.order.state.reflection").timer().count());
+        } finally {
+            org.springframework.transaction.support.TransactionSynchronizationManager.clearSynchronization();
+        }
+    }
 }

@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum BusinessErrorCode {
+    CATALOG_UNAVAILABLE("상품 정보를 갱신하고 있습니다. 잠시 후 다시 시도해 주세요."),
     ORDER_CAPACITY_EXCEEDED("주문 처리 대기열이 가득 찼습니다. 잠시 후 다시 시도해 주세요."),
     PRODUCT_NOT_FOUND("상품을 찾을 수 없습니다."),
     ORDER_NOT_FOUND("주문을 찾을 수 없습니다."),

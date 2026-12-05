@@ -31,11 +31,15 @@ public class OrderService {
     private boolean asynchronous;
 
     private final Timer approvalLatency;
+    private final Timer stateReflectionLatency;
 
     public OrderService(OrderRepository orders, PendingOrderWriter pendingOrders, PaymentClient payments, MeterRegistry registry) {
         this.orders = orders;
         this.pendingOrders = pendingOrders;
         this.payments = payments;
+        this.stateReflectionLatency = Timer.builder("traffic.order.state.reflection")
+                .description("External ledger approval to committed local APPROVED state")
+                .publishPercentileHistogram().register(registry);
         this.approvalLatency = Timer.builder("traffic.order.approval")
                 .description("Order receipt to payment ledger approval")
                 .publishPercentileHistogram()
@@ -46,6 +50,18 @@ public class OrderService {
     public void applyOutcome(UUID id, PaymentClient.Outcome outcome) {
         int updated = orders.updatePending(id, outcome.status());
         if (updated == 1 && outcome.status() == OrderStatus.APPROVED && outcome.approvedAt() != null) {
+            Runnable recordReflection = () -> {
+                Duration delay = Duration.between(outcome.approvedAt(), java.time.Instant.now());
+                if (!delay.isNegative()) stateReflectionLatency.record(delay);
+            };
+            if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+                org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override public void afterCommit() { recordReflection.run(); }
+                    });
+            } else {
+                recordReflection.run();
+            }
             orders.receivedAt(id.toString()).ifPresent(received ->
                     approvalLatency.record(Duration.between(received.toInstant(ZoneOffset.UTC), outcome.approvedAt())));
         }
