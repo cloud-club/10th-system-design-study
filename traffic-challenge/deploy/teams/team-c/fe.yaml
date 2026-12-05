@@ -42,9 +42,11 @@ spec:
           successThreshold: 1
           timeoutSeconds: 3
         resources:
+          limits:
+            memory: 128Mi
           requests:
-            cpu: '1'
-            memory: 32Mi
+            cpu: 200m
+            memory: 64Mi
       imagePullSecrets:
       - name: gabia-pull
       nodeSelector:

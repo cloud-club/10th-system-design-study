@@ -41,6 +41,8 @@ spec:
           value: '6379'
         - name: MANAGEMENT_HEALTH_REDIS_ENABLED
           value: 'false'
+        - name: JAVA_TOOL_OPTIONS
+          value: "-XX:MaxRAMPercentage=70"
         - name: PAYMENT_BASE_URL
           value: http://payment.team-c-payment:8000
         - name: SPRING_DATASOURCE_URL
@@ -70,10 +72,11 @@ spec:
           timeoutSeconds: 3
         resources:
           limits:
-            cpu: '1'
+            cpu: '2'
+            memory: 2Gi
           requests:
             cpu: '1'
-            memory: 512Mi
+            memory: 2Gi
       imagePullSecrets:
       - name: gabia-pull
       nodeSelector:
