@@ -11,8 +11,9 @@ import study.traffic.repository.SalesRepository;
 @RequiredArgsConstructor
 public class SalesService {
     private final SalesRepository sales;
+    private final org.springframework.beans.factory.ObjectProvider<CatalogCache> cache;
 
     public Sales totalSales() {
-        return new Sales(sales.totalApprovedAmount());
+        return new Sales(cache.getIfAvailable() == null ? sales.totalApprovedAmount() : cache.getObject().totalSales());
     }
 }

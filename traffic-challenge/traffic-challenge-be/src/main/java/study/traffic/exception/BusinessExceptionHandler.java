@@ -16,8 +16,10 @@ class BusinessExceptionHandler {
                 switch (failure.getCode()) {
                     case MISSING_ORDER_FIELDS, MISSING_PRESENCE_IDS, INVALID_PRESENCE_PRODUCT -> HttpStatus.BAD_REQUEST;
                     case PRODUCT_NOT_FOUND, ORDER_NOT_FOUND -> HttpStatus.NOT_FOUND;
+                    case ORDER_CAPACITY_EXCEEDED -> HttpStatus.TOO_MANY_REQUESTS;
                     case ORDER_ID_CONFLICT -> HttpStatus.CONFLICT;
                 };
+        if (status == HttpStatus.TOO_MANY_REQUESTS) response.setHeader("Retry-After", "2");
         response.sendError(status.value(), failure.getMessage());
     }
 }

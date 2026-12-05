@@ -27,6 +27,9 @@ public class OrderService {
     private final PendingOrderWriter pendingOrders;
     private final PaymentClient payments;
 
+    @org.springframework.beans.factory.annotation.Value("${traffic.async.enabled:false}")
+    private boolean asynchronous;
+
     private final Timer approvalLatency;
 
     public OrderService(OrderRepository orders, PendingOrderWriter pendingOrders, PaymentClient payments, MeterRegistry registry) {
@@ -40,7 +43,7 @@ public class OrderService {
                 .register(registry);
     }
 
-    private void applyOutcome(UUID id, PaymentClient.Outcome outcome) {
+    public void applyOutcome(UUID id, PaymentClient.Outcome outcome) {
         int updated = orders.updatePending(id, outcome.status());
         if (updated == 1 && outcome.status() == OrderStatus.APPROVED && outcome.approvedAt() != null) {
             orders.receivedAt(id.toString()).ifPresent(received ->
@@ -66,12 +69,14 @@ public class OrderService {
             }
             return existing;
         }
+        if (asynchronous) return pending;
         applyOutcome(id, payments.submit(pending));
         return order(id);
     }
 
     @Scheduled(fixedDelayString = "${payment.reconciliation-interval-ms:1000}")
     void recoverPending() {
+        if (asynchronous) return;
         for (UUID id : orders.dueForReconciliation(Limit.of(32))) {
             if (orders.claimPendingOrder(id) == 1) {
                 applyOutcome(id, payments.reconcile(order(id)));

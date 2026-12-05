@@ -19,15 +19,31 @@ import java.util.UUID;
 public class PendingOrderWriter {
     private final EntityManager entities;
 
+    @org.springframework.beans.factory.annotation.Value("${traffic.async.enabled:false}")
+    private boolean asynchronous;
+
+    @org.springframework.beans.factory.annotation.Value("${traffic.async.max-pending:1000}")
+    private int maxPending;
+
     @Transactional
     public Order create(UUID id, long productId) {
+        if (asynchronous) {
+            entities.createNativeQuery("select id from payment_admission where id = 1 for update").getSingleResult();
+            var existing = entities.find(OrderEntity.class, id);
+            if (existing != null) {
+                if (existing.toOrder().productId() != productId) throw new BusinessException(BusinessErrorCode.ORDER_ID_CONFLICT);
+                return existing.toOrder();
+            }
+            long pending = entities.createQuery("select count(o) from OrderEntity o where o.status = PENDING", Long.class).getSingleResult();
+            if (pending >= maxPending) throw new BusinessException(BusinessErrorCode.ORDER_CAPACITY_EXCEEDED);
+        }
         var receivedAt = java.time.Instant.now();
         var product = entities.find(ProductEntity.class, productId, LockModeType.PESSIMISTIC_READ);
         if (product == null) {
             throw new BusinessException(BusinessErrorCode.PRODUCT_NOT_FOUND);
         }
         var now = entities.createQuery("select local datetime", LocalDateTime.class).getSingleResult();
-        var order = OrderEntity.pending(id, productId, product.getPrice(), now.plusSeconds(45));
+        var order = OrderEntity.pending(id, productId, product.getPrice(), asynchronous ? now : now.plusSeconds(45));
         // Client-assigned IDs must always attempt an insert so duplicate orders cannot be overwritten.
         entities.persist(order);
         entities.flush();
@@ -35,6 +51,10 @@ public class PendingOrderWriter {
                 .setParameter("id", id.toString())
                 .setParameter("receivedAt", LocalDateTime.ofInstant(receivedAt, java.time.ZoneOffset.UTC))
                 .executeUpdate();
+        if (asynchronous) {
+            entities.createNativeQuery("insert into payment_jobs (order_id) values (:id)")
+                    .setParameter("id", id.toString()).executeUpdate();
+        }
         return order.toOrder();
     }
 }

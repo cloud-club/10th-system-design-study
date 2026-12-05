@@ -18,12 +18,18 @@ import java.util.List;
 public class ProductService {
     private final ProductRepository products;
     private final SalesRepository sales;
+    private final org.springframework.beans.factory.ObjectProvider<CatalogCache> cache;
 
     public List<Product> findAll() {
+        if (cache.getIfAvailable() != null) return cache.getObject().products();
         return products.findAllByOrderByIdAsc().stream().map(this::withSales).toList();
     }
 
     public Product findById(long id) {
+        if (cache.getIfAvailable() != null) {
+            return cache.getObject().products().stream().filter(product -> product.id() == id).findFirst()
+                    .orElseThrow(() -> new BusinessException(BusinessErrorCode.PRODUCT_NOT_FOUND));
+        }
         return products.findById(id).map(this::withSales).orElseThrow(() -> new BusinessException(BusinessErrorCode.PRODUCT_NOT_FOUND));
     }
 
