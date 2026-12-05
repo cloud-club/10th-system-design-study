@@ -1,13 +1,13 @@
 package study.traffic.repository;
 
+import java.util.UUID;
+
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import study.traffic.domain.entity.OrderEntity;
 
-import java.util.UUID;
-
 public interface SalesRepository extends Repository<OrderEntity, UUID> {
-    @Query("select coalesce(sum(o.amount), 0) from OrderEntity o where o.status = APPROVED")
+    @Query(value = "SELECT COALESCE(SUM(amount), 0) FROM orders WHERE status = 'APPROVED'", nativeQuery = true)
     long totalApprovedAmount();
 
     @Query("""

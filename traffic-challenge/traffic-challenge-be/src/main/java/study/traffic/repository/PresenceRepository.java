@@ -12,20 +12,20 @@ public interface PresenceRepository extends Repository<PresenceEntity, PresenceI
     @Modifying
     @Query(value = """
             INSERT INTO presence_sessions (user_id, tab_id, product_id, last_seen)
-            VALUES (:userId, :tabId, :productId, UTC_TIMESTAMP(6))
-            ON DUPLICATE KEY UPDATE product_id = :productId, last_seen = UTC_TIMESTAMP(6)
+            VALUES (:userId, :tabId, :productId, UTC_TIMESTAMP(6)) AS incoming
+            ON DUPLICATE KEY UPDATE product_id = incoming.product_id, last_seen = incoming.last_seen
             """, nativeQuery = true)
     void refresh(String userId, String tabId, Long productId);
 
-    @Query("""
-            select count(distinct s.id.userId) from PresenceEntity s
-            where s.lastSeen > local datetime - 30 second
-            """)
+    @Query(value = """
+            SELECT COUNT(DISTINCT user_id) FROM presence_sessions
+            WHERE last_seen > UTC_TIMESTAMP(6) - INTERVAL 30 SECOND
+            """, nativeQuery = true)
     long countActiveUsers();
 
-    @Query("""
-            select count(distinct s.id.userId) from PresenceEntity s
-            where s.productId = :productId and s.lastSeen > local datetime - 30 second
-            """)
+    @Query(value = """
+            SELECT COUNT(DISTINCT user_id) FROM presence_sessions
+            WHERE product_id = :productId AND last_seen > UTC_TIMESTAMP(6) - INTERVAL 30 SECOND
+            """, nativeQuery = true)
     long countActiveUsersForProduct(long productId);
 }
