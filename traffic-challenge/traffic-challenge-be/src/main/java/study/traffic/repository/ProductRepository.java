@@ -18,7 +18,7 @@ public interface ProductRepository extends Repository<ProductEntity, Long> {
         long getApprovedSalesAmount();
     }
 
-    @Query(value = """
+    String LISTING_SQL = """
             SELECT p.id, p.name, p.description, p.price,
                    GREATEST(p.price, COALESCE(lp.original_price, p.price)) AS originalPrice,
                    COALESCE(s.approved_order_count, 0) AS approvedOrderCount,
@@ -26,9 +26,11 @@ public interface ProductRepository extends Repository<ProductEntity, Long> {
             FROM products p
             LEFT JOIN product_list_prices lp ON lp.product_id = p.id
             LEFT JOIN product_sales_totals s ON s.product_id = p.id
-            ORDER BY p.id
-            """, nativeQuery = true)
+            """;
+
+    @Query(value = LISTING_SQL + " ORDER BY p.id", nativeQuery = true)
     List<Listing> findListings();
 
-    Optional<ProductEntity> findById(long id);
+    @Query(value = LISTING_SQL + " WHERE p.id = :id", nativeQuery = true)
+    Optional<Listing> findListingById(long id);
 }

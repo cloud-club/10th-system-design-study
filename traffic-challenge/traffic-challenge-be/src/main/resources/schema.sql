@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS presence_sessions (
     product_id BIGINT,
     last_seen DATETIME(6) NOT NULL,
     PRIMARY KEY (user_id, tab_id),
+    INDEX idx_presence_last_seen (last_seen),
     FOREIGN KEY (product_id) REFERENCES products(id)
 );
 
