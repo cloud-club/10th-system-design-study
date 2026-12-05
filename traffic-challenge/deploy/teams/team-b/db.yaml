@@ -1,0 +1,77 @@
+# Current cluster baseline. Use ../apply.sh to preserve the live image.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: team-b
+  labels:
+    app: db
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: db
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: MYSQL_DATABASE
+          value: traffic
+        - name: MYSQL_RANDOM_ROOT_PASSWORD
+          value: 'yes'
+        - name: MYSQL_USER
+          value: traffic
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: store-db
+              optional: false
+        image: mysql:8.4
+        imagePullPolicy: IfNotPresent
+        name: db
+        ports:
+        - containerPort: 3306
+          protocol: TCP
+        readinessProbe:
+          exec:
+            command:
+            - sh
+            - "-ec"
+            - MYSQL_PWD=$MYSQL_PASSWORD mysql -h 127.0.0.1 -u traffic traffic -e 'SELECT
+              1'
+          failureThreshold: 3
+          periodSeconds: 5
+          successThreshold: 1
+          timeoutSeconds: 3
+        resources:
+          requests:
+            cpu: '1'
+            memory: 512Mi
+        volumeMounts:
+        - mountPath: "/var/lib/mysql"
+          mountPropagation: None
+          name: data
+      imagePullSecrets:
+      - name: gabia-pull
+      nodeSelector:
+        challenge-worker: team-b
+      terminationGracePeriodSeconds: 30
+      tolerations:
+      - effect: NoSchedule
+        key: dedicated
+        operator: Equal
+        value: team-b
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: db-data

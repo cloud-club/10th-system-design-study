@@ -1,0 +1,18 @@
+# Team-internal service; preserve existing names and selectors.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fe
+  namespace: team-a
+  labels:
+    app: fe
+spec:
+  ports:
+  - port: 80
+    protocol: TCP
+    targetPort: 80
+  selector:
+    app: fe
+  sessionAffinity: None
+  type: ClusterIP
