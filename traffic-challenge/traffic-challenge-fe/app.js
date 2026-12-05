@@ -145,8 +145,8 @@ function catalog(products) {
     grid.append(link);
   }
   const promo = element('section', 'promo');
-  const time = element('time', 'promo-time', '13:00');
-  time.dateTime = '13:00';
+  const time = element('time', 'promo-time', '17:00');
+  time.dateTime = '2026-12-05T17:00:00+09:00';
   const promotion = element('div');
   promotion.append(element('small', '', 'GRAND OPEN'), element('p', '', 'BLACK FRIDAY'),
     element('span', '', '전 상품 특별 할인'));
