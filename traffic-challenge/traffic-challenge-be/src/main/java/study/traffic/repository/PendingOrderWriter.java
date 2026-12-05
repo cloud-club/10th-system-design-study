@@ -26,8 +26,7 @@ public class PendingOrderWriter {
         if (product == null) {
             throw new BusinessException(BusinessErrorCode.PRODUCT_NOT_FOUND);
         }
-        var now = entities.createQuery("select local datetime", LocalDateTime.class).getSingleResult();
-        var order = OrderEntity.pending(id, productId, product.getPrice(), now.plusSeconds(45));
+        var order = OrderEntity.pending(id, productId, product.getPrice(), PaymentLeaseStore.FIRST);
         // Client-assigned IDs must always attempt an insert so duplicate orders cannot be overwritten.
         entities.persist(order);
         entities.flush();

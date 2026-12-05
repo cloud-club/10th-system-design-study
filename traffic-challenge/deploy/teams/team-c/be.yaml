@@ -35,6 +35,8 @@ spec:
           value: '50'
         - name: SERVER_TOMCAT_THREADS_MIN_SPARE
           value: '10'
+        - name: SPRING_DATA_REDIS_HOST
+          value: redis
         - name: PAYMENT_BASE_URL
           value: http://payment.team-c-payment:8000
         - name: SPRING_DATASOURCE_URL

@@ -1,5 +1,10 @@
 name: traffic-challenge
 services:
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
   db:
     image: mysql:8.4
     environment:
@@ -32,6 +37,7 @@ services:
       SPRING_DATASOURCE_USERNAME: traffic
       SPRING_DATASOURCE_PASSWORD: traffic
       PAYMENT_BASE_URL: http://payment:8000
+      SPRING_DATA_REDIS_HOST: redis
       SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
       SERVER_TOMCAT_ACCESSLOG_DIRECTORY: /dev
       SERVER_TOMCAT_ACCESSLOG_PREFIX: stdout
@@ -89,6 +95,7 @@ services:
     depends_on:
       - prometheus
 volumes:
+  redis-data:
   store:
   ledger:
   prometheus-data:

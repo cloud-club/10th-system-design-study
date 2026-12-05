@@ -1,19 +1,12 @@
 package study.traffic.service;
 
-import io.micrometer.core.instrument.MeterRegistry;
-import io.micrometer.core.instrument.Timer;
-import study.traffic.domain.enums.OrderStatus;
-import java.time.Duration;
-import java.time.ZoneOffset;
+import study.traffic.client.PaymentStream;
 import study.traffic.exception.BusinessException;
 import study.traffic.exception.enums.BusinessErrorCode;
 
-import org.springframework.data.domain.Limit;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import study.traffic.client.PaymentClient;
 import study.traffic.domain.Order;
 import study.traffic.domain.entity.OrderEntity;
 import study.traffic.repository.OrderRepository;
@@ -25,27 +18,12 @@ import java.util.UUID;
 public class OrderService {
     private final OrderRepository orders;
     private final PendingOrderWriter pendingOrders;
-    private final PaymentClient payments;
+    private final PaymentStream stream;
 
-    private final Timer approvalLatency;
-
-    public OrderService(OrderRepository orders, PendingOrderWriter pendingOrders, PaymentClient payments, MeterRegistry registry) {
+    public OrderService(OrderRepository orders, PendingOrderWriter pendingOrders, PaymentStream stream) {
         this.orders = orders;
         this.pendingOrders = pendingOrders;
-        this.payments = payments;
-        this.approvalLatency = Timer.builder("traffic.order.approval")
-                .description("Order receipt to payment ledger approval")
-                .publishPercentileHistogram()
-                .maximumExpectedValue(Duration.ofMinutes(20))
-                .register(registry);
-    }
-
-    private void applyOutcome(UUID id, PaymentClient.Outcome outcome) {
-        int updated = orders.updatePending(id, outcome.status());
-        if (updated == 1 && outcome.status() == OrderStatus.APPROVED && outcome.approvedAt() != null) {
-            orders.receivedAt(id.toString()).ifPresent(received ->
-                    approvalLatency.record(Duration.between(received.toInstant(ZoneOffset.UTC), outcome.approvedAt())));
-        }
+        this.stream = stream;
     }
 
     public Order order(UUID id) {
@@ -66,16 +44,8 @@ public class OrderService {
             }
             return existing;
         }
-        applyOutcome(id, payments.submit(pending));
-        return order(id);
+        stream.publishAfterCommit(id);
+        return pending;
     }
 
-    @Scheduled(fixedDelayString = "${payment.reconciliation-interval-ms:1000}")
-    void recoverPending() {
-        for (UUID id : orders.dueForReconciliation(Limit.of(32))) {
-            if (orders.claimPendingOrder(id) == 1) {
-                applyOutcome(id, payments.reconcile(order(id)));
-            }
-        }
-    }
 }
