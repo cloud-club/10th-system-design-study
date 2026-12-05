@@ -1,0 +1,18 @@
+# Team-internal service; preserve existing names and selectors.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: team-c
+  labels:
+    app: db
+spec:
+  ports:
+  - port: 3306
+    protocol: TCP
+    targetPort: 3306
+  selector:
+    app: db
+  sessionAffinity: None
+  type: ClusterIP
