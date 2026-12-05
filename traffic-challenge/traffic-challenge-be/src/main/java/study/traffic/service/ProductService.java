@@ -20,7 +20,10 @@ public class ProductService {
     private final SalesRepository sales;
 
     public List<Product> findAll() {
-        return products.findAllByOrderByIdAsc().stream().map(this::withSales).toList();
+        return products.findListings().stream()
+                .map(row -> new Product(row.getId(), row.getName(), row.getDescription(), row.getPrice(),
+                        row.getOriginalPrice(), row.getApprovedOrderCount(), row.getApprovedSalesAmount()))
+                .toList();
     }
 
     public Product findById(long id) {
@@ -29,7 +32,6 @@ public class ProductService {
 
     private Product withSales(ProductEntity entity) {
         Product product = entity.toProduct();
-        // Challenge baseline: aggregate each product on every request.
         return product.withSales(sales.productSales(product.id()));
     }
 }

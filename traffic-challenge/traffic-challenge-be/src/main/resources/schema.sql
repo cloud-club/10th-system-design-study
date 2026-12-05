@@ -27,9 +27,18 @@ CREATE TABLE IF NOT EXISTS orders (
     amount BIGINT NOT NULL,
     status VARCHAR(12) NOT NULL,
     next_check DATETIME(6) NOT NULL,
+    processing_token CHAR(36) NULL,
+    payment_attempted BOOLEAN NOT NULL DEFAULT TRUE,
     INDEX idx_orders_pending (status, next_check),
     FOREIGN KEY (product_id) REFERENCES products(id)
 );
+
+CREATE TABLE IF NOT EXISTS product_sales_totals (
+    product_id BIGINT PRIMARY KEY,
+    approved_order_count BIGINT NOT NULL,
+    approved_sales_amount BIGINT NOT NULL,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS order_receipts (
     order_id CHAR(36) PRIMARY KEY,

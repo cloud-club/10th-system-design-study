@@ -30,6 +30,7 @@ public class OrderEntity {
     @JdbcTypeCode(SqlTypes.VARCHAR)
     private OrderStatus status;
     private LocalDateTime nextCheck;
+    private boolean paymentAttempted;
 
     public static OrderEntity pending(UUID orderId, long productId, long amount, LocalDateTime nextCheck) {
         OrderEntity order = new OrderEntity();
@@ -38,6 +39,7 @@ public class OrderEntity {
         order.amount = amount;
         order.status = OrderStatus.PENDING;
         order.nextCheck = nextCheck;
+        order.paymentAttempted = false;
         return order;
     }
 
