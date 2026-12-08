@@ -50,7 +50,7 @@
 
 **설계도**
 
-[실시간 게임 순위표 아키텍처](https://github.com/cloud-club/10th-system-design-study/blob/yeseul-week06/week06/yeseul/architecture.png)
+![실시간 게임 순위표 아키텍처](./architecture.png)
 
 초기에는 단일 Redis 노드로 순위표를 관리하고, 사용자 수와 트래픽이 증가하여 단일 노드의 처리 용량을 초과하는 경우 점수 범위 기반 고정 파티션으로 확장합니다. 위 설계도는 규모 확장 이후의 아키텍처입니다.
 
