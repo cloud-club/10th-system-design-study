@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VM 프로비저닝 시스템 설계 | 시스템 디자인 스터디 Week 7</title>
+<style>
+:root{
+  --ink:#16202e; --ink2:#3b4658; --muted:#6b7587; --line:#d9dee6; --paper:#f7f8fa; --card:#ffffff;
+  --accent:#2f6fec; --accent-soft:#e8f0fe; --warn:#d9480f; --warn-soft:#fff1e8; --ok:#2b8a3e; --ok-soft:#ebf8ee;
+  --dark:#0f1724; --dark2:#1b2536;
+  --font:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0b111b;font-family:var(--font);color:var(--ink)}
+.deck{display:flex;flex-direction:column;align-items:center;gap:24px;padding:24px 0;overflow-x:auto}
+.slide{position:relative;width:1280px;height:720px;flex:none;background:var(--paper);padding:56px 72px 48px;
+  display:flex;flex-direction:column;transform-origin:center center;overflow:hidden}
+html.js,html.js body{height:100%;overflow:hidden}
+html.js .deck{position:fixed;inset:0;display:grid;place-items:center;padding:0}
+html.js .slide{position:absolute;display:none}
+html.js .slide.active{display:flex}
+.nav,.hint{display:none}
+html.js .nav{display:flex} html.js .hint{display:block}
+.slide.dark{background:var(--dark);color:#eef2f8}
+.kicker{font-size:15px;font-weight:600;letter-spacing:.04em;color:var(--accent);margin-bottom:10px}
+.dark .kicker{color:#8fb4ff}
+h1{font-size:54px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+h2{font-size:36px;line-height:1.25;font-weight:800;letter-spacing:-.01em;margin-bottom:8px}
+.sub{font-size:19px;color:var(--ink2);margin-bottom:26px;line-height:1.5}
+.dark .sub{color:#b9c3d3}
+.foot{margin-top:auto;display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding-top:14px}
+.dark .foot{color:#7d889b}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.dark .card{background:var(--dark2);border-color:#2b3850}
+.card h3{font-size:20px;font-weight:700;margin-bottom:8px}
+.card p,.card li{font-size:16px;line-height:1.6;color:var(--ink2)}
+.dark .card p,.dark .card li{color:#c3cbd8}
+.card ul{padding-left:18px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;
+  font-weight:800;font-size:15px;margin-right:8px;vertical-align:middle}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+.tag.warn{background:var(--warn-soft);color:var(--warn)} .tag.ok{background:var(--ok-soft);color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+th{font-size:14px;color:var(--muted);font-weight:700;background:#eef1f5}
+td.k{font-weight:700;white-space:nowrap;color:var(--ink)}
+code{font-family:var(--mono);font-size:.9em;background:#eef1f5;padding:1px 6px;border-radius:5px}
+.dark code{background:#26324a;color:#dbe6ff}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:14px 18px;border-radius:0 10px 10px 0;font-size:17px;line-height:1.6;color:var(--ink)}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.flow{display:flex;align-items:stretch;gap:10px;margin:8px 0 22px}
+.step{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;position:relative}
+.step b{display:block;font-size:17px;margin-bottom:4px}
+.step span{font-size:14px;color:var(--muted);line-height:1.5;display:block}
+.step .n{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700;margin-bottom:4px;display:block}
+.arrow{align-self:center;color:var(--muted);font-size:20px}
+.chat td:first-child{width:36%;font-weight:700}
+.big{font-size:44px;font-weight:800;color:var(--accent);line-height:1.1}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.stat .l{font-size:14px;color:var(--muted);margin-bottom:6px}
+.stat .c{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+.src{font-size:12px;color:var(--muted);line-height:1.6}
+.src a{color:var(--muted)}
+/* nav */
+.nav{position:fixed;right:18px;bottom:14px;gap:8px;align-items:center;z-index:5;font-family:var(--font);opacity:.18;transition:opacity .2s}
+.nav:hover{opacity:1}
+.nav button{background:#1f2a3d;color:#dfe6f2;border:1px solid #34425c;border-radius:8px;width:36px;height:32px;cursor:pointer;font-size:15px}
+.nav .count{color:#aab4c5;font-size:13px;min-width:56px;text-align:center}
+.hint{position:fixed;left:18px;bottom:16px;color:#6f7b8f;font-size:12px;opacity:.5}
+/* print = one slide per page */
+@page{size:1280px 720px;margin:0}
+@media print{
+  html,body,html.js,html.js body{overflow:visible!important;height:auto!important;background:none}
+  .deck,html.js .deck{position:static!important;display:block!important;padding:0!important}
+  .slide,html.js .slide{display:flex!important;position:relative!important;transform:none!important;margin:0!important;page-break-after:always;break-after:page}
+  .slide:last-child{page-break-after:auto;break-after:auto}
+  .nav,.hint,html.js .nav,html.js .hint{display:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1. 표지 -->
+<section class="slide dark active" data-title="표지">
+  <div style="margin-top:110px">
+    <div class="kicker">시스템 디자인 스터디 · Week 7 · 클라우드 리소스 프로비저닝·오케스트레이션</div>
+    <h1>VM 프로비저닝 시스템 설계</h1>
+    <p class="sub" style="margin-top:18px;font-size:22px">"VM 하나 주세요" 요청이 실제 서버 위의 VM이 되기까지<br>— 요구사항을 세우고, 오픈스택은 이를 어떻게 구현했는지 본다</p>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:8px">
+    <span class="tag">용량 중복 할당 방지</span><span class="tag">비동기 작업 · 멱등성</span><span class="tag">부분 실패 정리</span>
+  </div>
+  <div class="foot"><span>정장우 · 2026. 12. 09.</span><span>Cloud Club 10기 시스템 설계 스터디</span></div>
+</section>
+
+<!-- 2. 도메인 배경 -->
+<section class="slide" data-title="VM 한 대가 만들어지기까지">
+  <div class="kicker">도메인 배경</div>
+  <h2>VM 한 대가 만들어지기까지</h2>
+  <p class="sub">요청은 1초 안에 접수되지만, 실제 VM은 여러 시스템을 거쳐 수십 초 뒤에 준비된다.</p>
+  <div class="flow">
+    <div class="step"><span class="n">01</span><b>요청 접수</b><span>인증 · 쿼터 확인<br>작업 ID 즉시 반환</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><span class="n">02</span><b>서버 고르기</b><span>남은 CPU·메모리·디스크가<br>있는 서버를 찾고 자리 선점</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><span class="n">03</span><b>부품 준비</b><span>이미지 복사<br>네트워크 포트(IP) · 볼륨</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><span class="n">04</span><b>VM 부팅</b><span>서버의 에이전트가<br>하이퍼바이저로 실행</span></div>
+    <div class="arrow">→</div>
+    <div class="step" style="border-color:var(--ok)"><span class="n" style="color:var(--ok)">05</span><b>ACTIVE</b><span>실패하면 ERROR,<br>잡아 둔 자원은 회수</span></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>프로비저닝 (Provisioning)</h3><p>자원을 실제로 <b>할당하고 만들어 내는 일</b>. 어느 서버에 놓을지 정하고 CPU·메모리·IP·디스크를 잡아 VM을 띄운다.</p></div>
+    <div class="card"><h3>오케스트레이션 (Orchestration)</h3><p>여러 시스템에 걸친 단계를 <b>순서대로 진행하고 상태를 관리하는 일</b>. 중간에 실패하면 재시도하거나 이미 만든 것을 정리한다.</p></div>
+  </div>
+  <div class="foot"><span>클라우드에서 우리가 누르는 "인스턴스 시작" 버튼 뒤의 흐름</span><span>2 / 10</span></div>
+</section>
+
+<!-- 3. 문제 이해: 면접 대화 -->
+<section class="slide" data-title="문제 이해 및 설계 범위 확정">
+  <div class="kicker">1단계 · 문제 이해 및 설계 범위 확정</div>
+  <h2>사내 프라이빗 클라우드의 VM 프로비저닝</h2>
+  <p class="sub">가상의 회사: 개발자 약 4,000명이 쓰는 사내 클라우드. 요청의 대부분은 CI가 보내는 단기 VM이다.</p>
+  <table class="chat">
+    <tr><th>질문 (지원자)</th><th>답 (면접관)</th></tr>
+    <tr><td>무엇을 만드나요?</td><td>개발자와 CI가 VM을 요청하면 만들어 주는 프로비저닝 시스템입니다.</td></tr>
+    <tr><td>규모는요?</td><td>하이퍼바이저(물리 서버) 2,000대, VM 약 6만 개, 하루 생성 약 3만 대입니다.</td></tr>
+    <tr><td>VM만 만들면 되나요?</td><td>이미지, 네트워크 포트(IP), 볼륨도 함께 붙여야 합니다. 실패하면 정리해야 합니다.</td></tr>
+    <tr><td>얼마나 빨라야 하나요?</td><td>요청 접수는 즉시, 사용 가능까지는 1분 안쪽이면 됩니다.</td></tr>
+    <tr><td>요청이 몰리는 때는요?</td><td>CI가 몇 분 안에 수천 대를 한꺼번에 요청할 때입니다.</td></tr>
+    <tr><td>범위에서 빠지는 것은요?</td><td>리사이즈, 라이브 마이그레이션, 과금, 하이퍼바이저(KVM) 내부 구현은 제외합니다.</td></tr>
+  </table>
+  <div class="foot"><span>규모와 수치는 설계 가정</span><span>3 / 10</span></div>
+</section>
+
+<!-- 4. 핵심 과제 -->
+<section class="slide dark" data-title="풀어야 할 핵심 과제">
+  <div class="kicker">1단계 · 핵심 과제</div>
+  <h2>풀어야 할 핵심 과제 세 가지</h2>
+  <p class="sub">VM 한 대의 흐름 그대로다: 자리를 잡고 → 오래 걸려 만들고 → 실패하면 치운다.</p>
+  <div class="grid3">
+    <div class="card"><h3><span class="num">1</span>용량 중복 할당 방지</h3>
+      <p>서버에 마지막 한 자리만 남았을 때 두 요청이 <b>동시에 같은 자리</b>를 잡으면 한쪽은 부팅에 실패하거나 서버가 과부하된다.</p>
+      <p style="margin-top:10px;color:#8fb4ff">→ 중복 할당 0건</p></div>
+    <div class="card"><h3><span class="num">2</span>비동기 장기 작업 · 멱등성</h3>
+      <p>생성은 수십 초~수 분 걸린다. 그동안 <b>상태를 추적</b>해야 하고, 응답을 못 받은 CI가 다시 요청해도 <b>VM은 한 대만</b> 생겨야 한다.</p>
+      <p style="margin-top:10px;color:#8fb4ff">→ 재시도 중복 생성 0건</p></div>
+    <div class="card"><h3><span class="num">3</span>부분 실패 정리</h3>
+      <p>포트와 볼륨은 만들었는데 부팅이 실패하면, 이미 잡은 <b>용량·IP·볼륨이 남는다</b>. 쌓이면 쓸 수 없는 자원이 늘어난다.</p>
+      <p style="margin-top:10px;color:#8fb4ff">→ 실패 후 10분 안에 회수</p></div>
+  </div>
+  <div class="callout" style="margin-top:24px;background:#16233a;color:#dbe6ff;border-color:#5b8cff">대량 버스트와 셀(장애 범위) 분리는 수치 목표로 남겨 둔다. 설계에서 다루되, 이번 주의 핵심은 위 세 가지다.</div>
+  <div class="foot"><span></span><span>4 / 10</span></div>
+</section>
+
+<!-- 5. 기능 요구사항 -->
+<section class="slide" data-title="기능 요구사항">
+  <div class="kicker">1단계 · 요구사항</div>
+  <h2>기능 요구사항</h2>
+  <p class="sub">VM 생성·삭제·조회와, 생성에 필요한 이미지·네트워크·볼륨 준비까지가 범위다.</p>
+  <table>
+    <tr><th style="width:90px">ID</th><th style="width:260px">기능</th><th>설명</th></tr>
+    <tr><td class="k">F1</td><td class="k">VM 생성</td><td>CPU·메모리 크기(flavor), 이미지, 네트워크, (선택) 볼륨을 지정해 요청한다. 즉시 인스턴스 ID를 받고, 같은 <b>요청 키</b>로 다시 보내면 같은 VM을 돌려받는다.</td></tr>
+    <tr><td class="k">F2</td><td class="k">서버 배치</td><td>요청한 크기를 수용할 수 있는 서버를 고른다. 서버마다 정한 오버커밋 비율을 넘지 않는다.</td></tr>
+    <tr><td class="k">F3</td><td class="k">부품 준비 · 부팅</td><td>이미지를 서버로 가져오고, 네트워크 포트(IP)를 만들고, 볼륨을 붙인 뒤 VM을 부팅한다.</td></tr>
+    <tr><td class="k">F4</td><td class="k">상태 조회</td><td><code>BUILDING</code> → <code>ACTIVE</code> 또는 <code>ERROR</code>(실패 사유 포함)를 조회한다.</td></tr>
+    <tr><td class="k">F5</td><td class="k">삭제</td><td>VM을 지우고 포트·볼륨 연결을 해제하며, 잡았던 용량을 반납한다.</td></tr>
+    <tr><td class="k">F6</td><td class="k">프로젝트 쿼터</td><td>팀(프로젝트)별 vCPU·메모리·VM 수 한도를 넘는 요청은 거절한다.</td></tr>
+  </table>
+  <div class="foot"><span>제외: 리사이즈 · 라이브 마이그레이션 · 과금 · 하이퍼바이저 내부</span><span>5 / 10</span></div>
+</section>
+
+<!-- 6. 비기능 요구사항 -->
+<section class="slide" data-title="비기능 요구사항">
+  <div class="kicker">1단계 · 요구사항</div>
+  <h2>비기능 요구사항</h2>
+  <p class="sub">모든 목표를 숫자로 정했다. 설계 PR은 이 숫자를 어떻게 지키는지 보여 주면 된다.</p>
+  <table>
+    <tr><th style="width:90px">ID</th><th style="width:250px">항목</th><th style="width:330px">목표</th><th>이유</th></tr>
+    <tr><td class="k">N1</td><td class="k">생성 요청 접수</td><td>P99 500ms (202 + 인스턴스 ID)</td><td>생성 자체는 오래 걸리니 접수만 빠르게</td></tr>
+    <tr><td class="k">N2</td><td class="k">사용 가능까지</td><td>P95 60초 (이미지가 서버에 캐시된 경우)</td><td>CI가 기다리는 시간</td></tr>
+    <tr><td class="k">N3</td><td class="k">버스트</td><td>5분 동안 3,000대 생성 요청 처리</td><td>CI 대량 실행</td></tr>
+    <tr><td class="k">N4</td><td class="k">용량 정확성</td><td>중복 할당 0건 (오버커밋 비율 안에서)</td><td><span class="num" style="width:22px;height:22px;font-size:12px">1</span>과제</td></tr>
+    <tr><td class="k">N5</td><td class="k">멱등성</td><td>같은 요청 키 재시도 시 VM 1대</td><td><span class="num" style="width:22px;height:22px;font-size:12px">2</span>과제</td></tr>
+    <tr><td class="k">N6</td><td class="k">자원 회수</td><td>실패 후 10분 안에 용량·IP·볼륨 회수</td><td><span class="num" style="width:22px;height:22px;font-size:12px">3</span>과제</td></tr>
+    <tr><td class="k">N7</td><td class="k">가용성 · 장애 범위</td><td>API 99.9%, 한 셀 장애가 다른 셀의 생성을 막지 않음</td><td>서버 2,000대를 묶음으로 나눔</td></tr>
+  </table>
+  <div class="foot"><span>수치는 설계 가정</span><span>6 / 10</span></div>
+</section>
+
+<!-- 7. 규모 추정 -->
+<section class="slide" data-title="개략적 규모 추정">
+  <div class="kicker">1단계 · 개략적 규모 추정</div>
+  <h2>처리량은 작다. 어려운 건 동시성과 긴 작업이다</h2>
+  <p class="sub">하루 평균으로 보면 초당 1건도 안 되지만, CI 버스트는 평균의 약 30배다.</p>
+  <div class="grid3" style="margin-bottom:22px">
+    <div class="stat"><div class="l">하루 생성 (CI 1만 회 × 평균 3대)</div><div class="big">3만 대</div><div class="c">평균 초당 약 0.35건. 삭제도 비슷하게 발생</div></div>
+    <div class="stat"><div class="l">버스트 (5분에 3,000대)</div><div class="big">10건/s</div><div class="c">평균의 약 30배. 같은 서버 자리를 두고 경합</div></div>
+    <div class="stat"><div class="l">동시에 진행 중인 생성 작업</div><div class="big">약 600개</div><div class="c">10건/s × 생성 60초 (리틀의 법칙)</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>자원</h3><ul>
+      <li>하이퍼바이저 2,000대 → 셀 4개 × 500대로 나눔</li>
+      <li>서버당 평균 VM 30개 → 약 6만 VM</li>
+      <li>상태 조회: 진행 중 600개를 CI가 5초마다 확인 → 약 120회/s</li></ul></div>
+    <div class="card"><h3>그래서 설계의 초점은</h3><ul>
+      <li>초당 10건을 받는 것보다 <b>같은 자리를 두 번 주지 않는 것</b></li>
+      <li>600개의 <b>긴 작업 상태</b>를 잃지 않는 것</li>
+      <li>실패한 작업이 남긴 <b>자원을 회수</b>하는 것</li></ul></div>
+  </div>
+  <div class="foot"><span>모든 수치는 설계 가정</span><span>7 / 10</span></div>
+</section>
+
+<!-- 8. 개략 아키텍처 -->
+<section class="slide" data-title="개략적 설계안">
+  <div class="kicker">2단계 · 개략적 설계안</div>
+  <h2>개략 아키텍처: 어디서 무엇을 풀까</h2>
+  <p class="sub">상자 안을 어떻게 만들지는 각자 PR에서 고른다. 번호는 핵심 과제가 걸리는 곳이다.</p>
+  <svg viewBox="0 0 1136 400" width="1136" height="400" style="display:block" font-family="Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7587"/></marker></defs>
+    <g font-size="15" fill="#16202e">
+      <!-- client -->
+      <rect x="0" y="150" width="140" height="70" rx="12" fill="#fff" stroke="#d9dee6"/>
+      <text x="70" y="181" text-anchor="middle" font-weight="700">개발자 · CI</text><text x="70" y="203" text-anchor="middle" font-size="13" fill="#6b7587">요청 키 포함</text>
+      <!-- api -->
+      <rect x="190" y="150" width="160" height="70" rx="12" fill="#fff" stroke="#d9dee6"/>
+      <text x="270" y="181" text-anchor="middle" font-weight="700">프로비저닝 API</text><text x="270" y="203" text-anchor="middle" font-size="13" fill="#6b7587">인증 · 쿼터 · 202 반환</text>
+      <!-- job store -->
+      <rect x="400" y="40" width="200" height="70" rx="12" fill="#e8f0fe" stroke="#2f6fec"/>
+      <text x="500" y="71" text-anchor="middle" font-weight="700">작업 상태 저장소</text><text x="500" y="93" text-anchor="middle" font-size="13" fill="#3b4658">BUILDING → ACTIVE / ERROR</text>
+      <!-- orchestrator -->
+      <rect x="400" y="150" width="200" height="70" rx="12" fill="#e8f0fe" stroke="#2f6fec"/>
+      <text x="500" y="181" text-anchor="middle" font-weight="700">오케스트레이터</text><text x="500" y="203" text-anchor="middle" font-size="13" fill="#3b4658">단계 진행 · 재시도 · 정리</text>
+      <!-- scheduler -->
+      <rect x="400" y="270" width="200" height="70" rx="12" fill="#fff4ec" stroke="#d9480f"/>
+      <text x="500" y="301" text-anchor="middle" font-weight="700">스케줄러</text><text x="500" y="323" text-anchor="middle" font-size="13" fill="#3b4658">후보 서버 고르기</text>
+      <!-- capacity -->
+      <rect x="660" y="270" width="200" height="70" rx="12" fill="#fff4ec" stroke="#d9480f"/>
+      <text x="760" y="301" text-anchor="middle" font-weight="700">용량 저장소</text><text x="760" y="323" text-anchor="middle" font-size="13" fill="#3b4658">서버별 남은 용량 · 선점</text>
+      <!-- parts -->
+      <rect x="660" y="40" width="200" height="70" rx="12" fill="#fff" stroke="#d9dee6"/>
+      <text x="760" y="71" text-anchor="middle" font-weight="700">이미지 · 네트워크 · 볼륨</text><text x="760" y="93" text-anchor="middle" font-size="13" fill="#6b7587">이미지 · 포트(IP) · 디스크</text>
+      <!-- cells -->
+      <rect x="910" y="110" width="226" height="200" rx="14" fill="none" stroke="#9aa5b8" stroke-dasharray="6 5"/>
+      <text x="926" y="136" font-size="13" font-weight="700" fill="#6b7587">셀 (서버 500대 묶음) × 4</text>
+      <rect x="934" y="160" width="178" height="56" rx="10" fill="#fff" stroke="#d9dee6"/>
+      <text x="1023" y="185" text-anchor="middle" font-weight="700">호스트 에이전트</text><text x="1023" y="205" text-anchor="middle" font-size="13" fill="#6b7587">하이퍼바이저로 VM 실행</text>
+      <rect x="934" y="232" width="178" height="56" rx="10" fill="#fff" stroke="#d9dee6"/>
+      <text x="1023" y="257" text-anchor="middle" font-weight="700">호스트 에이전트</text><text x="1023" y="277" text-anchor="middle" font-size="13" fill="#6b7587">…</text>
+    </g>
+    <g stroke="#6b7587" stroke-width="1.6" fill="none" marker-end="url(#a)">
+      <path d="M140 185 H186"/>
+      <path d="M350 185 H396"/>
+      <path d="M500 150 V114"/>
+      <path d="M500 220 V266"/>
+      <path d="M600 305 H656"/>
+      <path d="M600 165 H630 V75 H656"/>
+      <path d="M600 200 H880 V188 H930"/>
+    </g>
+    <!-- badges -->
+    <g font-size="14" font-weight="800" fill="#fff">
+      <circle cx="632" cy="290" r="15" fill="#2f6fec"/><text x="632" y="295" text-anchor="middle">1</text>
+      <circle cx="380" cy="75" r="15" fill="#2f6fec"/><text x="380" y="80" text-anchor="middle">2</text>
+      <circle cx="380" cy="185" r="15" fill="#2f6fec"/><text x="380" y="190" text-anchor="middle">3</text>
+    </g>
+  </svg>
+  <div class="grid3" style="margin-top:8px">
+    <p class="src" style="font-size:14px;color:var(--ink2)"><b>1</b> 스케줄러가 용량 저장소에 자리를 선점할 때 동시 요청이 충돌하지 않게</p>
+    <p class="src" style="font-size:14px;color:var(--ink2)"><b>2</b> 작업 상태를 어디에 두고, 재시도 요청을 같은 작업으로 묶을지</p>
+    <p class="src" style="font-size:14px;color:var(--ink2)"><b>3</b> 단계 중간에 실패하면 누가 무엇을 되돌릴지</p>
+  </div>
+  <div class="foot"><span>상세 설계는 각자의 PR에서</span><span>8 / 10</span></div>
+</section>
+
+<!-- 9. 오픈스택 구현체 -->
+<section class="slide" data-title="오픈스택은 이렇게 구현했다">
+  <div class="kicker">구현 사례 · OpenStack</div>
+  <h2>오픈스택은 이렇게 구현했다</h2>
+  <p class="sub">앞 장의 상자들은 오픈스택 구성 요소와 거의 1:1로 대응한다.</p>
+  <div class="grid2" style="grid-template-columns:1.15fr 1fr">
+    <table>
+      <tr><th>우리 설계의 상자</th><th>OpenStack</th></tr>
+      <tr><td class="k">프로비저닝 API · 쿼터</td><td>Keystone(인증) · nova-api</td></tr>
+      <tr><td class="k">오케스트레이터</td><td>nova-conductor (전체 / 셀별)</td></tr>
+      <tr><td class="k">스케줄러</td><td>nova-scheduler</td></tr>
+      <tr><td class="k">용량 저장소</td><td>Placement</td></tr>
+      <tr><td class="k">호스트 에이전트</td><td>nova-compute (+ KVM/libvirt)</td></tr>
+      <tr><td class="k">이미지 · 네트워크 · 볼륨</td><td>Glance · Neutron · Cinder</td></tr>
+      <tr><td class="k">셀</td><td>Nova Cells v2 (셀마다 DB · 메시지 큐)</td></tr>
+    </table>
+    <div>
+      <div class="card" style="margin-bottom:14px"><h3><span class="num">1</span>Placement의 선점</h3>
+        <p>스케줄러가 후보 서버와 할당안을 받아 1순위 서버에 선점을 요청한다. 다른 요청이 먼저 자원을 썼다면 선점이 실패하고, 목록의 다음 서버로 넘어간다.</p></div>
+      <div class="card"><h3><span class="num">3</span>대체 서버로 재시도</h3>
+        <p>스케줄러는 같은 셀의 대체 서버 목록도 함께 넘겨, 빌드가 실패하면 셀의 conductor가 다른 서버로 다시 시도할 수 있다.</p></div>
+    </div>
+  </div>
+  <p class="src" style="margin-top:14px">출처: <a href="https://docs.openstack.org/nova/latest/reference/scheduling.html">Nova — Scheduling</a> · <a href="https://docs.openstack.org/nova/latest/admin/cells.html">Nova — Cells (v2)</a> (최신 릴리스 2026.2 Hibiscus 기준 문서)</p>
+  <div class="foot"><span>오픈스택은 정답이 아니라 하나의 구현 사례</span><span>9 / 10</span></div>
+</section>
+
+<!-- 10. 설계 포인트 & 토론 -->
+<section class="slide dark" data-title="설계 포인트와 토론 질문">
+  <div class="kicker">마무리 · 이번 주 설계 PR</div>
+  <h2>각자 고민해 볼 선택지</h2>
+  <p class="sub">공통 요구사항은 앞의 F1~F6, N1~N7. 아래 질문에 대한 각자의 선택과 근거가 PR의 핵심이다.</p>
+  <div class="grid3">
+    <div class="card"><h3><span class="num">1</span>자리는 어디서 잡나?</h3><p>용량 저장소에 낙관적으로 선점하고 실패하면 다음 서버? 아니면 중앙에서 잠그고 순서대로? 버스트 때 경합은 어떻게 줄일까?</p></div>
+    <div class="card"><h3><span class="num">2</span>작업 상태는 어디에?</h3><p>워크플로 엔진에 맡길까, 상태 테이블 + 큐로 직접 만들까? 요청 키는 어디서 중복을 막을까?</p></div>
+    <div class="card"><h3><span class="num">3</span>실패하면 누가 치우나?</h3><p>단계마다 보상 작업(Saga)으로 되돌릴까, 주기적으로 주인 없는 자원을 찾아 회수할까?</p></div>
+  </div>
+  <div class="callout" style="margin-top:24px;background:#16233a;color:#dbe6ff;border-color:#5b8cff">PR 제목 예: <code>[Week 07] 이름 - VM 프로비저닝 시스템 설계</code> · 마감: 12/14(월) 20:00</div>
+  <div class="foot"><span>감사합니다 · Q&amp;A</span><span>10 / 10</span></div>
+</section>
+
+</div>
+
+<div class="nav"><button id="prev" aria-label="이전">‹</button><span class="count" id="count">1 / 10</span><button id="next" aria-label="다음">›</button><button id="fs" title="전체화면 (F)" aria-label="전체화면">⛶</button></div>
+<div class="hint">← → / Space: 이동 · F: 전체화면 · 인쇄하면 PDF</div>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  if (location.hash === '#all') return;
+  document.documentElement.classList.add('js');
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+  const fit = () => {
+    const s = Math.min(innerWidth / 1280, innerHeight / 720);
+    slides.forEach(el => el.style.transform = `scale(${s})`);
+  };
+  const show = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, k) => el.classList.toggle('active', k === i));
+    document.getElementById('count').textContent = `${i + 1} / ${slides.length}`;
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+  };
+  addEventListener('resize', fit);
+  addEventListener('keydown', (ev) => {
+    const k = ev.key;
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(k)) { ev.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k)) { ev.preventDefault(); show(i - 1); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'f' || k === 'F') toggleFs();
+  });
+  const toggleFs = () => document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.();
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.getElementById('fs').onclick = toggleFs;
+  fit(); show(i);
+})();
+</script>
+</body>
+</html>
