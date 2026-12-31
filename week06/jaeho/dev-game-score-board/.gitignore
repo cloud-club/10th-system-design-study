@@ -1,0 +1,5 @@
+.env
+*.pem
+.root_pw
+.DS_Store
+__pycache__/
